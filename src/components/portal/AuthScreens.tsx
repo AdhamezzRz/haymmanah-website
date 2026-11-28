@@ -28,7 +28,7 @@ function AuthCard({ title, lead, children, footer, icon }: { title: string; lead
           <div className="pt-brand-sub">Team OS · نظام إدارة الوكالة</div>
         </div>
       </div>
-      <h1 className="pt-h1 pt-auth-title">{icon && <Icon name={icon} size={22} style={{ color: 'var(--gold-bright)' }} />} {title}</h1>
+      <h1 className="pt-h1 pt-auth-title">{icon && <Icon name={icon} size={22} style={{ color: 'var(--pt-accent-ink)' }} />} {title}</h1>
       {lead && <p className="pt-lead pt-auth-lead">{lead}</p>}
       {children}
       {footer && <div className="pt-auth-foot">{footer}</div>}

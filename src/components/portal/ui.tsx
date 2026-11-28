@@ -8,7 +8,7 @@ import type { Option } from '@/portal/schema'
 /* ── Chip ─────────────────────────────────────────────────────────── */
 export function Chip({ label, color = '#6B7A99', small }: { label: string; color?: string; small?: boolean }) {
   return (
-    <span className="pt-chip" style={{ color: '#fff', background: `${color}33`, borderColor: `${color}66`, fontSize: small ? '0.66rem' : undefined, padding: small ? '0.1rem 0.5rem' : undefined }}>
+    <span className="pt-chip" style={{ color: `color-mix(in srgb, ${color} 62%, var(--pt-text))`, background: `color-mix(in srgb, ${color} 13%, transparent)`, borderColor: `color-mix(in srgb, ${color} 40%, transparent)`, fontSize: small ? '0.66rem' : undefined, padding: small ? '0.1rem 0.5rem' : undefined }}>
       <i className="pt-dot" style={{ background: color }} />
       {label}
     </span>
@@ -87,7 +87,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div className="pt-toasts" aria-live="polite">
         {toasts.map(t => (
           <div key={t.id} className="pt-toast" data-kind={t.kind}>
-            <Icon name={t.kind === 'error' ? 'alert' : t.kind === 'success' ? 'check' : 'sparkles'} size={16} style={{ color: t.kind === 'error' ? '#FFB4AE' : t.kind === 'success' ? '#7FE0A8' : 'var(--gold-bright)' }} />
+            <Icon name={t.kind === 'error' ? 'alert' : t.kind === 'success' ? 'check' : 'sparkles'} size={16} style={{ color: t.kind === 'error' ? 'var(--pt-danger-text)' : t.kind === 'success' ? 'var(--pt-ok-text)' : 'var(--pt-accent-ink)' }} />
             {t.text}
           </div>
         ))}

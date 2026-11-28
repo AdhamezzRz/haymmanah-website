@@ -57,14 +57,24 @@ async function fetchList(module: string): Promise<BaseRecord[]> {
 
 const subscribe = (l: Listener) => { listeners.add(l); return () => { listeners.delete(l) } }
 
-/** All records of a module (cached, shared). `undefined` while loading the first time. */
-export function useRecords(module: string | undefined) {
-  const rows = useSyncExternalStore(subscribe, () => (module ? cache.get(module) : undefined), () => undefined)
+/**
+ * All records of a module (cached, shared). `undefined` while loading the first time.
+ * `initial` = rows the server already rendered with the page: shown immediately
+ * (no spinner, no second request) and adopted as the cache once in the browser.
+ * The cache is only ever written in the browser — never on the server, where a
+ * module-level map would be shared between users.
+ */
+export function useRecords(module: string | undefined, initial?: BaseRecord[]) {
+  const cached = useSyncExternalStore(subscribe, () => (module ? cache.get(module) : undefined), () => undefined)
+  // the server rows are used once; after any invalidate() we refetch instead of reviving them
+  const [adopted, setAdopted] = useState(false)
+  const rows = cached ?? (adopted ? undefined : initial)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     if (!module || cache.has(module)) return
+    if (initial && !adopted) { setAdopted(true); cache.set(module, initial); emit(); return }
     fetchList(module).catch(e => setError((e as Error).message))
-  }, [module, rows])
+  }, [module, cached, initial, adopted])
   const refresh = useCallback(() => { if (module) { cache.delete(module); return fetchList(module) } }, [module])
   return { rows, loading: !!module && rows === undefined && !error, error, refresh }
 }

@@ -77,7 +77,7 @@ export function DashboardView({ stats, alerts, user, greeting, dateLine }: {
       </div>
 
       {stats.isEmpty && user.role === 'admin' && (
-        <div className="pt-banner" style={{ background: 'rgba(57,135,229,0.1)', borderColor: 'rgba(57,135,229,0.4)', alignItems: 'center' }}>
+        <div className="pt-banner" style={{ background: 'rgba(57,135,229,0.08)', borderColor: 'rgba(57,135,229,0.35)', alignItems: 'center' }}>
           <Icon name="sparkles" style={{ color: 'var(--viz-1)', flexShrink: 0 }} />
           <div style={{ flex: 1 }}>
             <strong>النظام فارغ — تبي تشوف شكله وهو شغّال؟</strong> حمّل بيانات تجريبية (عملاء وفرص ومهام وهمية معلّمة بكلمة «تجريبي») لتجرّب كل الرسوم والتنبيهات. تحذفها بضغطة من الإعدادات.
@@ -232,7 +232,7 @@ function Overview({ stats, alerts }: { stats: DashboardStats; alerts: Alert[] })
                 <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   <strong>{a.userName}</strong>{' '}
                   {a.action === 'login' ? 'سجّل الدخول' : a.action === 'setup' ? 'أعدّ النظام' : a.action === 'create' ? 'أضاف' : a.action === 'delete' ? 'حذف' : 'عدّل'}{' '}
-                  {a.action !== 'login' && a.action !== 'setup' && (a.action === 'delete' || a.module === 'settings' ? <span>{a.recordTitle}</span> : <Link href={`/portal/${a.module}/${a.recordId}`} style={{ color: 'var(--gold-bright)' }}>{a.recordTitle}</Link>)}
+                  {a.action !== 'login' && a.action !== 'setup' && (a.action === 'delete' || a.module === 'settings' ? <span>{a.recordTitle}</span> : <Link href={`/portal/${a.module}/${a.recordId}`} style={{ color: 'var(--pt-accent-ink)' }}>{a.recordTitle}</Link>)}
                 </div>
                 <div className="pt-tl-when"><RelTime at={a.at} /></div>
               </div>

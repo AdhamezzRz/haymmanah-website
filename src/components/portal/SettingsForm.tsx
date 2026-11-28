@@ -64,7 +64,7 @@ export function SettingsForm({ fields, initial, storage }: { fields: FieldDef[];
         <aside style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <section className="pt-card pt-card-pad">
             <h3 className="pt-card-title" style={{ marginBottom: '0.75rem' }}><Icon name="settings" size={16} /> التخزين</h3>
-            <p style={{ fontSize: '0.82rem', color: storage.ok ? '#7FE0A8' : '#FFB4AE', margin: '0 0 0.4rem' }}>{storage.ok ? '● يعمل — البيانات تُحفظ على هذا الخادم' : '● غير متاح على هذه الاستضافة'}</p>
+            <p style={{ fontSize: '0.82rem', color: storage.ok ? 'var(--pt-ok-text)' : 'var(--pt-danger-text)', margin: '0 0 0.4rem' }}>{storage.ok ? '● يعمل — البيانات تُحفظ على هذا الخادم' : '● غير متاح على هذه الاستضافة'}</p>
             <code dir="ltr" style={{ fontSize: '0.7rem', color: 'var(--pt-dim)', wordBreak: 'break-all' }}>{storage.dir}</code>
             {storage.error && <p className="pt-error" style={{ marginTop: '0.5rem' }}>{storage.error}</p>}
             <p className="pt-dim" style={{ fontSize: '0.74rem', marginTop: '0.75rem', lineHeight: 1.7 }}>

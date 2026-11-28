@@ -58,7 +58,7 @@ export function BoardView({ def, rows, canWrite, onNew }: { def: ModuleDef; rows
             onDrop={() => drop(col.value)}
             aria-label={col.label}
           >
-            <header className="pt-col-head" style={{ background: 'rgba(10,13,40,0.6)' }}>
+            <header className="pt-col-head">
               <i className="pt-dot" style={{ background: col.color ?? '#6B7A99' }} />
               <span>{col.label}</span>
               <span className="pt-nav-count">{items.length}</span>

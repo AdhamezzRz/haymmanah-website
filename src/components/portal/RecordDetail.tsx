@@ -183,7 +183,7 @@ function TaskRating({ rec, isStaff }: { rec: BaseRecord; isStaff: boolean }) {
         {done && (
           <div className="pt-dim" style={{ fontSize: '0.74rem', lineHeight: 1.8, borderTop: '1px solid var(--pt-line)', paddingTop: '0.7rem' }}>
             {rec.completedAt ? <>اكتملت {fmtDateTime(rec.completedAt)}<br /></> : null}
-            {onTime === null ? 'بدون تاريخ استحقاق' : onTime ? <span style={{ color: '#7FE0A8' }}>✓ سُلّمت في الموعد</span> : <span className="pt-overdue">سُلّمت بعد الموعد ({fmtDate(rec.dueDate)})</span>}
+            {onTime === null ? 'بدون تاريخ استحقاق' : onTime ? <span style={{ color: 'var(--pt-ok-text)' }}>✓ سُلّمت في الموعد</span> : <span className="pt-overdue">سُلّمت بعد الموعد ({fmtDate(rec.dueDate)})</span>}
           </div>
         )}
       </div>

@@ -25,7 +25,7 @@ export function RelationValue({ module, id, avatar }: { module: string; id: unkn
       </span>
     )
   }
-  return <Link href={`/portal/${module}/${id}`} onClick={e => e.stopPropagation()} style={{ color: 'var(--gold-bright)' }}>{label}</Link>
+  return <Link href={`/portal/${module}/${id}`} onClick={e => e.stopPropagation()} style={{ color: 'var(--pt-accent-ink)' }}>{label}</Link>
 }
 
 export function FieldValue({ field, value, record, def, compact }: { field: FieldDef; value: unknown; record?: Record<string, unknown>; def?: ModuleDef; compact?: boolean }) {
@@ -53,11 +53,11 @@ export function FieldValue({ field, value, record, def, compact }: { field: Fiel
     case 'tags':
       return <span style={{ display: 'inline-flex', gap: '0.3rem', flexWrap: 'wrap' }}>{(value as string[]).map(v => <span key={v} className="pt-tag">#{v}</span>)}</span>
     case 'relation': return <RelationValue module={field.relation!} id={value} />
-    case 'boolean': return value ? <span style={{ color: '#7FE0A8', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Icon name="check" size={14} /> نعم</span> : <span className="pt-dim">لا</span>
+    case 'boolean': return value ? <span style={{ color: 'var(--pt-ok-text)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Icon name="check" size={14} /> نعم</span> : <span className="pt-dim">لا</span>
     case 'color': return <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}><i style={{ width: 14, height: 14, borderRadius: 4, background: String(value), display: 'inline-block' }} /><span className="pt-dim" dir="ltr">{String(value)}</span></span>
-    case 'url': return <a href={String(value)} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{ color: 'var(--gold-bright)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }} dir="ltr"><span style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(value).replace(/^https?:\/\//, '')}</span><Icon name="external" size={12} /></a>
-    case 'email': return <a href={`mailto:${value}`} onClick={e => e.stopPropagation()} dir="ltr" style={{ color: 'var(--gold-bright)' }}>{String(value)}</a>
-    case 'phone': return <a href={`tel:${value}`} onClick={e => e.stopPropagation()} dir="ltr" className="pt-num" style={{ color: 'var(--gold-bright)' }}>{String(value)}</a>
+    case 'url': return <a href={String(value)} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{ color: 'var(--pt-accent-ink)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }} dir="ltr"><span style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(value).replace(/^https?:\/\//, '')}</span><Icon name="external" size={12} /></a>
+    case 'email': return <a href={`mailto:${value}`} onClick={e => e.stopPropagation()} dir="ltr" style={{ color: 'var(--pt-accent-ink)' }}>{String(value)}</a>
+    case 'phone': return <a href={`tel:${value}`} onClick={e => e.stopPropagation()} dir="ltr" className="pt-num" style={{ color: 'var(--pt-accent-ink)' }}>{String(value)}</a>
     case 'items': {
       const t = invoiceTotals(value as LineItem[], record?.discount, record?.vatRate)
       return <span className="pt-money">{fmtMoney(t.total)} <span className="pt-dim" style={{ fontSize: '0.72rem' }}>({(value as LineItem[]).length} بند)</span></span>

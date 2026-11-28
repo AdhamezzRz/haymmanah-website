@@ -21,10 +21,10 @@ const VIEW_META: Record<ViewKind, { label: string; icon: string }> = {
   calendar: { label: 'تقويم', icon: 'calendar' },
 }
 
-export function ModuleView({ def, canWrite, role }: { def: ModuleDef; canWrite: boolean; role?: Role }) {
+export function ModuleView({ def, canWrite, role, initialRows }: { def: ModuleDef; canWrite: boolean; role?: Role; initialRows?: BaseRecord[] }) {
   const router = useRouter()
   const search = useSearchParams()
-  const { rows, loading, error, refresh } = useRecords(def.key)
+  const { rows, loading, error, refresh } = useRecords(def.key, initialRows)
   const views = def.views?.length ? def.views : ['table' as ViewKind]
   const [view, setView] = useState<ViewKind>(views[0])
   const [q, setQ] = useState('')
@@ -90,13 +90,13 @@ export function ModuleView({ def, canWrite, role }: { def: ModuleDef; canWrite: 
     <div>
       <div className="pt-page-head">
         <div>
-          <div className="pt-eyebrow" style={{ color: def.color }}>{summary}</div>
+          <div className="pt-eyebrow" style={{ color: `color-mix(in srgb, ${def.color} 70%, var(--pt-text))` }}>{loading ? 'جارٍ التحميل…' : summary}</div>
           <h1 className="pt-h1">{def.label}</h1>
           <p className="pt-lead">{def.description}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <button type="button" className="pt-btn pt-btn-ghost pt-btn-icon" onClick={exportCsv} title="تصدير CSV" aria-label="تصدير CSV"><Icon name="download" /></button>
-          <button type="button" className="pt-btn pt-btn-ghost pt-btn-icon" onClick={() => refresh()} title="تحديث" aria-label="تحديث"><Icon name="activity" /></button>
+          <button type="button" className="pt-btn pt-btn-ghost" onClick={exportCsv} title="تنزيل الجدول كملف يفتح في Excel"><Icon name="download" /> <span className="pt-hide-sm">تصدير Excel</span></button>
+          <button type="button" className="pt-btn pt-btn-ghost" onClick={() => refresh()} title="جلب آخر التغييرات"><Icon name="activity" /> <span className="pt-hide-sm">تحديث</span></button>
           {canWrite && <button type="button" className="pt-btn pt-btn-primary" onClick={() => setForm({ open: true })}><Icon name="plus" /> {def.newLabel}</button>}
         </div>
       </div>

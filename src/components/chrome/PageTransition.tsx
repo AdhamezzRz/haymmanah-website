@@ -11,6 +11,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (prevPathname.current === pathname) return
     prevPathname.current = pathname
+    if (pathname?.startsWith('/portal')) return   // the portal is an app: instant navigation, no curtain
 
     const el = overlayRef.current
     if (!el) return

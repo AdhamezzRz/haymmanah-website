@@ -7,6 +7,7 @@ import { Icon } from './Icon'
 import { Avatar, ToastProvider } from './ui'
 import { CommandPalette } from './CommandPalette'
 import { AlertsBell } from './AlertsBell'
+import { ThemeSwitch } from './Theme'
 import { fmtHijri, fmtTime, fmtDate, ROLE_LABELS_SAFE } from './shellFormat'
 import { NAV_GROUP_LABELS, type NavGroup } from '@/portal/schema'
 import type { PortalUser } from '@/portal/auth'
@@ -128,6 +129,7 @@ export function PortalShell({ user, modules, storageOk, storageDir, children }: 
             <span className="pt-clock-time">{now ? fmtTime(now) : '—'}</span>
             <span className="pt-clock-date">{now ? `${fmtDate(now)} · ${fmtHijri(now, 'short')}` : ''}</span>
           </div>
+          <ThemeSwitch />
           <AlertsBell />
         </header>
 

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import '../portal.css'
+import { PortalThemeScript } from '@/components/portal/Theme'
 
 export const metadata: Metadata = {
   title: { absolute: 'الدخول — نظام هيمنة' },
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 }
 
 export default function PortalAuthLayout({ children }: { children: React.ReactNode }) {
-  return <div className="portal pt-auth" dir="rtl" style={{ display: 'grid' }}>{children}</div>
+  return (
+    <>
+      <PortalThemeScript />
+      <div className="portal pt-auth" dir="rtl" style={{ display: 'grid' }}>{children}</div>
+    </>
+  )
 }
