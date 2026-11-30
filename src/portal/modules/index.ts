@@ -497,7 +497,57 @@ export const team: ModuleDef = {
   ],
 }
 
-export const modules: ModuleDef[] = [clients, deals, interactions, projects, tasks, content, invoices, expenses, team]
+/* ── Ad accounts (linked from Meta Business; numbers live in /portal/ads) ── */
+export const adaccounts: ModuleDef = {
+  key: 'adaccounts',
+  label: 'الحسابات الإعلانية',
+  singular: 'حساب إعلاني',
+  newLabel: 'حساب إعلاني',
+  description: 'الحسابات الإعلانية التي نديرها، ولأي عميل يتبع كل حساب، وميزانيته الشهرية وهدف التكلفة.',
+  icon: 'meta',
+  color: '#1877F2',
+  titleField: 'name',
+  subtitleField: 'client',
+  statusField: 'status',
+  defaultSort: { key: 'name', dir: 'asc' },
+  views: ['table'],
+  permissions: { read: STAFF_ROLES, write: STAFF_ROLES },
+  nav: true,
+  group: 'ads',
+  help: {
+    what: 'كل حساب إعلاني في Meta نتابع أداءه، مربوطاً بالعميل الذي يتبع له. الأرقام نفسها تظهر في «أداء الإعلانات».',
+    example: 'مثال: حساب «مطعم الديوان — Meta» مربوط بعميل «مطعم الديوان»، ميزانيته الشهرية ١٢٬٠٠٠ ر.س، وهدفنا ألا تتجاوز تكلفة المحادثة ٨ ر.س — النظام ينبّهك إذا خرج عن ذلك.',
+    tips: ['أسهل طريقة للإضافة: «أداء الإعلانات» ← «ربط Meta» ثم اختر الحسابات واربطها بالعملاء دفعة واحدة.', '«نوع النتيجة» على «تلقائي» يختار الأهم: مشتريات ثم عملاء محتملون ثم محادثات.'],
+  },
+  fields: [
+    { key: 'name', label: 'اسم الحساب', type: 'text', required: true, table: true, search: true },
+    { key: 'client', label: 'العميل', type: 'relation', relation: 'clients', half: true, table: true },
+    { key: 'platform', label: 'المنصة', type: 'select', half: true, default: 'meta', table: true, options: [
+      { value: 'meta', label: 'Meta (فيسبوك وإنستقرام)', color: '#1877F2' },
+    ] },
+    { key: 'externalId', label: 'رقم الحساب الإعلاني', type: 'text', required: true, half: true, search: true, placeholder: 'مثال: 123456789012345', help: 'من مدير الإعلانات — الرقم بعد act_' },
+    { key: 'status', label: 'المتابعة', type: 'select', half: true, default: 'active', table: true, options: [
+      { value: 'active', label: 'نتابعه', color: '#2E9E6B' },
+      { value: 'paused', label: 'موقوف مؤقتاً', color: '#D98E04' },
+      { value: 'archived', label: 'مؤرشف', color: '#6B7A99' },
+    ] },
+    { key: 'resultKind', label: 'نوع النتيجة', type: 'select', half: true, default: 'auto', options: [
+      { value: 'auto', label: 'تلقائي (الأهم)' },
+      { value: 'purchases', label: 'مشتريات' },
+      { value: 'leads', label: 'عملاء محتملون' },
+      { value: 'messages', label: 'محادثات (واتساب / رسائل)' },
+      { value: 'landingViews', label: 'زيارات الصفحة' },
+      { value: 'clicks', label: 'نقرات الرابط' },
+      { value: 'installs', label: 'تثبيت تطبيق' },
+      { value: 'reach', label: 'وصول' },
+    ], help: 'ما الذي يعتبره هذا العميل «نتيجة»؟' },
+    { key: 'monthlyBudget', label: 'الميزانية الشهرية', type: 'money', half: true, table: true, min: 0, help: 'لتنبيهك إذا كان الصرف أسرع أو أبطأ من المتفق عليه' },
+    { key: 'targetCpr', label: 'هدف تكلفة النتيجة', type: 'money', half: true, min: 0, help: 'مثال: ألا تتجاوز تكلفة العميل المحتمل ٤٥ ر.س' },
+    { key: 'notes', label: 'ملاحظات', type: 'textarea' },
+  ],
+}
+
+export const modules: ModuleDef[] = [clients, deals, interactions, projects, tasks, content, invoices, expenses, adaccounts, team]
 
 export const moduleMap: Record<string, ModuleDef> = Object.fromEntries(modules.map(m => [m.key, m]))
 

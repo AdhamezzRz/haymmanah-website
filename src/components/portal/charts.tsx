@@ -260,7 +260,8 @@ export function Columns({ data, series, format = fmtNumber }: {
           ))}
         </div>
       </PlotFrame>
-      <div className="pt-plot-x" aria-hidden="true">{data.map(d => <span key={d.key}>{d.label}</span>)}</div>
+      {/* long series: label every nth column so the axis never collides */}
+      <div className="pt-plot-x" aria-hidden="true" data-crowded={data.length > 12}>{data.map((d, i) => <span key={d.key} data-dim={data.length > 12 && i % Math.ceil(data.length / 7) !== 0 && i !== data.length - 1}>{d.label}</span>)}</div>
     </div>
   )
 }
@@ -305,7 +306,7 @@ export function Trend({ points, format = fmtNumber, unit = '' }: { points: Datum
           </div>
         </div>
       </PlotFrame>
-      <div className="pt-plot-x" aria-hidden="true">{points.map((p, i) => <span key={p.key} data-dim={!(i === 0 || i === last || i === Math.floor(last / 2))}>{p.label}</span>)}</div>
+      <div className="pt-plot-x" aria-hidden="true" data-crowded={n > 12}>{points.map((p, i) => <span key={p.key} data-dim={!(i === 0 || i === last || i === Math.floor(last / 2))}>{p.label}</span>)}</div>
     </div>
   )
 }

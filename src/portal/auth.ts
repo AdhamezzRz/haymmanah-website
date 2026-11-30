@@ -6,7 +6,7 @@
  * Secret: PORTAL_SECRET env var, or an auto-generated `.secret` in the data folder
  * so the portal works out of the box on a single host (Hostinger) with no setup.
  */
-import { scrypt as scryptCb, randomBytes, timingSafeEqual, createHmac } from 'crypto'
+import { scrypt as scryptCb, randomBytes, timingSafeEqual, createHmac, createHash, createCipheriv, createDecipheriv } from 'crypto'
 import { promisify } from 'util'
 import { promises as fs } from 'fs'
 import path from 'path'
@@ -51,6 +51,33 @@ async function getSecret(): Promise<string> {
     await fs.writeFile(file, secretCache, { mode: 0o600 })
   }
   return secretCache!
+}
+
+/* ── Encrypting stored third-party secrets (e.g. the Meta token) ──────
+   AES-256-GCM with a key derived from the portal secret, so a copied data
+   folder alone doesn't leak the token. Format: v1.<iv>.<tag>.<ciphertext> */
+
+async function sealKey(purpose: string) {
+  return createHash('sha256').update(`${purpose}:${await getSecret()}`).digest()
+}
+
+export async function sealText(plain: string, purpose: string): Promise<string> {
+  const iv = randomBytes(12)
+  const c = createCipheriv('aes-256-gcm', await sealKey(purpose), iv)
+  const enc = Buffer.concat([c.update(plain, 'utf8'), c.final()])
+  return ['v1', iv.toString('base64url'), c.getAuthTag().toString('base64url'), enc.toString('base64url')].join('.')
+}
+
+export async function openText(sealed: string, purpose: string): Promise<string | null> {
+  try {
+    const [v, iv, tag, enc] = sealed.split('.')
+    if (v !== 'v1' || !iv || !tag || !enc) return null
+    const d = createDecipheriv('aes-256-gcm', await sealKey(purpose), Buffer.from(iv, 'base64url'))
+    d.setAuthTag(Buffer.from(tag, 'base64url'))
+    return Buffer.concat([d.update(Buffer.from(enc, 'base64url')), d.final()]).toString('utf8')
+  } catch {
+    return null
+  }
 }
 
 /* ── Sessions ──────────────────────────────────────────────────────── */

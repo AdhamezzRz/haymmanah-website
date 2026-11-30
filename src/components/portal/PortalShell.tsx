@@ -14,7 +14,7 @@ import type { PortalUser } from '@/portal/auth'
 
 export interface NavModule { key: string; label: string; icon: string; color: string; newLabel?: string; group?: NavGroup }
 
-const GROUP_ORDER: NavGroup[] = ['crm', 'work', 'finance', 'system']
+const GROUP_ORDER: NavGroup[] = ['crm', 'ads', 'work', 'finance', 'system']
 
 export function PortalShell({ user, modules, storageOk, storageDir, children }: {
   user: PortalUser
@@ -57,6 +57,7 @@ export function PortalShell({ user, modules, storageOk, storageDir, children }: 
     pathname === '/portal' ? 'لوحة التحكم'
     : pathname.startsWith('/portal/settings') ? 'الإعدادات'
     : pathname.startsWith('/portal/crm') ? 'المبيعات · CRM'
+    : pathname.startsWith('/portal/ads') ? 'أداء الإعلانات'
     : pathname.startsWith('/portal/guide') ? 'دليل الاستخدام'
     : modules.find(m => current(`/portal/${m.key}`))?.label ?? 'هيمنة'
 
@@ -82,7 +83,7 @@ export function PortalShell({ user, modules, storageOk, storageDir, children }: 
             {navLink('/portal', 'dashboard', 'لوحة التحكم')}
             {GROUP_ORDER.map(g => {
               const items = modules.filter(m => (m.group ?? 'work') === g)
-              const extras = g === 'crm' && isStaff ? [navLink('/portal/crm', 'chart', 'نظرة المبيعات')] : []
+              const extras = g === 'crm' && isStaff ? [navLink('/portal/crm', 'chart', 'نظرة المبيعات')] : g === 'ads' && isStaff ? [navLink('/portal/ads', 'megaphone', 'أداء الإعلانات')] : []
               const tail = g === 'system' && user.role === 'admin' ? [navLink('/portal/settings', 'settings', 'الإعدادات')] : []
               if (items.length + extras.length + tail.length === 0) return null
               return (

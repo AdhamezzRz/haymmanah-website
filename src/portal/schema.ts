@@ -61,10 +61,11 @@ export interface FieldDef {
   writeRoles?: Role[]
 }
 
-export type NavGroup = 'crm' | 'work' | 'finance' | 'system'
+export type NavGroup = 'crm' | 'ads' | 'work' | 'finance' | 'system'
 
 export const NAV_GROUP_LABELS: Record<NavGroup, string> = {
   crm: 'المبيعات · CRM',
+  ads: 'الإعلانات والأداء',
   work: 'العمل',
   finance: 'المالية',
   system: 'النظام',

@@ -15,6 +15,7 @@ import { fmtMoney, fmtDate, fmtDateTime, fmtNumber, dayKey } from '@/portal/form
 import { invoiceTotals } from '@/portal/zatca'
 import type { Activity } from '@/portal/store'
 import { TeamAccountPanel } from './TeamAccountPanel'
+import { ClientAdsCard } from './ads/ClientAdsCard'
 
 /** 05xxxxxxxx / +9665… → wa.me link (Saudi numbers by default). */
 function whatsappHref(phone: unknown): string | null {
@@ -110,6 +111,8 @@ export function RecordDetail({ def, id, initial, canWrite, role, viewerId, autoI
         <aside style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {def.key === 'team' && viewerId && <TeamAccountPanel member={rec} viewerId={viewerId} viewerRole={role} autoInvite={autoInvite} />}
           {def.key === 'tasks' && <TaskRating rec={rec} isStaff={isStaff} />}
+          {def.key === 'clients' && isStaff && <ClientAdsCard clientId={id} />}
+          {def.key === 'adaccounts' && <Link href={`/portal/ads/${id}`} className="pt-btn pt-btn-primary" style={{ justifyContent: 'center' }}><Icon name="chart" /> افتح لوحة الأداء</Link>}
           <section className="pt-card">
             <div className="pt-card-head"><h3 className="pt-card-title"><Icon name="activity" size={16} /> سجل النشاط</h3></div>
             <div className="pt-card-pad pt-timeline">
