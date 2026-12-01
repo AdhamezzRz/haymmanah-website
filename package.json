@@ -12,7 +12,8 @@
     "start:passenger": "NODE_ENV=production node server.js",
     "lint": "next lint",
     "build:turbo": "next build",
-    "build:webpack": "next build --webpack"
+    "build:webpack": "next build --webpack",
+    "learn:voice": "node scripts/learn-voice.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.1",

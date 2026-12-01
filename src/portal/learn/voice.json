@@ -1,0 +1,425 @@
+{
+ "updated": "2026-12-01T18:51:16.391Z",
+ "clips": {
+  "tour-0": {
+   "hash": "15lf3d1",
+   "ms": 8900,
+   "engine": "say:Majed"
+  },
+  "tour-1": {
+   "hash": "1fymrgk",
+   "ms": 10500,
+   "engine": "say:Majed"
+  },
+  "tour-2": {
+   "hash": "c9ux7h",
+   "ms": 8400,
+   "engine": "say:Majed"
+  },
+  "tour-3": {
+   "hash": "13fjc07",
+   "ms": 9000,
+   "engine": "say:Majed"
+  },
+  "tour-4": {
+   "hash": "1rr9bhr",
+   "ms": 7500,
+   "engine": "say:Majed"
+  },
+  "tour-5": {
+   "hash": "ijr3j6",
+   "ms": 7200,
+   "engine": "say:Majed"
+  },
+  "tour-6": {
+   "hash": "1qgai89",
+   "ms": 11000,
+   "engine": "say:Majed"
+  },
+  "tour-7": {
+   "hash": "4u7e2u",
+   "ms": 6900,
+   "engine": "say:Majed"
+  },
+  "tour-8": {
+   "hash": "1ttkyi2",
+   "ms": 7800,
+   "engine": "say:Majed"
+  },
+  "client-0": {
+   "hash": "7s3vcq",
+   "ms": 7200,
+   "engine": "say:Majed"
+  },
+  "client-1": {
+   "hash": "grvq40",
+   "ms": 8900,
+   "engine": "say:Majed"
+  },
+  "client-2": {
+   "hash": "1yfykwy",
+   "ms": 2219,
+   "engine": "say:Majed"
+  },
+  "client-3": {
+   "hash": "1gzi1oa",
+   "ms": 3600,
+   "engine": "say:Majed"
+  },
+  "client-4": {
+   "hash": "6zsfwq",
+   "ms": 6200,
+   "engine": "say:Majed"
+  },
+  "client-5": {
+   "hash": "1440xss",
+   "ms": 9200,
+   "engine": "say:Majed"
+  },
+  "client-6": {
+   "hash": "hwfaz1",
+   "ms": 6700,
+   "engine": "say:Majed"
+  },
+  "client-7": {
+   "hash": "1in803a",
+   "ms": 4500,
+   "engine": "say:Majed"
+  },
+  "client-8": {
+   "hash": "fy63n4",
+   "ms": 8200,
+   "engine": "say:Majed"
+  },
+  "client-9": {
+   "hash": "1f2ovka",
+   "ms": 4200,
+   "engine": "say:Majed"
+  },
+  "deals-0": {
+   "hash": "rqwzi8",
+   "ms": 7300,
+   "engine": "say:Majed"
+  },
+  "deals-1": {
+   "hash": "rwc4da",
+   "ms": 10600,
+   "engine": "say:Majed"
+  },
+  "deals-2": {
+   "hash": "xttfp7",
+   "ms": 9200,
+   "engine": "say:Majed"
+  },
+  "deals-3": {
+   "hash": "zbmv1e",
+   "ms": 6200,
+   "engine": "say:Majed"
+  },
+  "deals-4": {
+   "hash": "1gb0f4s",
+   "ms": 6900,
+   "engine": "say:Majed"
+  },
+  "deals-5": {
+   "hash": "jgkjza",
+   "ms": 5000,
+   "engine": "say:Majed"
+  },
+  "deals-6": {
+   "hash": "1ukg2y2",
+   "ms": 8400,
+   "engine": "say:Majed"
+  },
+  "deals-7": {
+   "hash": "jl14jt",
+   "ms": 4600,
+   "engine": "say:Majed"
+  },
+  "tasks-0": {
+   "hash": "16comj0",
+   "ms": 8700,
+   "engine": "say:Majed"
+  },
+  "tasks-1": {
+   "hash": "t202jy",
+   "ms": 9000,
+   "engine": "say:Majed"
+  },
+  "tasks-2": {
+   "hash": "1q347g6",
+   "ms": 1956,
+   "engine": "say:Majed"
+  },
+  "tasks-3": {
+   "hash": "1nkzcio",
+   "ms": 5600,
+   "engine": "say:Majed"
+  },
+  "tasks-4": {
+   "hash": "zceuj0",
+   "ms": 6300,
+   "engine": "say:Majed"
+  },
+  "tasks-5": {
+   "hash": "14zo1da",
+   "ms": 3800,
+   "engine": "say:Majed"
+  },
+  "tasks-6": {
+   "hash": "1jg5gui",
+   "ms": 3900,
+   "engine": "say:Majed"
+  },
+  "tasks-7": {
+   "hash": "11axz6v",
+   "ms": 4900,
+   "engine": "say:Majed"
+  },
+  "tasks-8": {
+   "hash": "kxt7mi",
+   "ms": 6900,
+   "engine": "say:Majed"
+  },
+  "tasks-9": {
+   "hash": "o5nst7",
+   "ms": 7300,
+   "engine": "say:Majed"
+  },
+  "tasks-10": {
+   "hash": "1210axy",
+   "ms": 3900,
+   "engine": "say:Majed"
+  },
+  "invoice-0": {
+   "hash": "11pcnhk",
+   "ms": 9100,
+   "engine": "say:Majed"
+  },
+  "invoice-1": {
+   "hash": "9onr2y",
+   "ms": 5800,
+   "engine": "say:Majed"
+  },
+  "invoice-2": {
+   "hash": "1uqu94r",
+   "ms": 3600,
+   "engine": "say:Majed"
+  },
+  "invoice-3": {
+   "hash": "1dk3jrk",
+   "ms": 3900,
+   "engine": "say:Majed"
+  },
+  "invoice-4": {
+   "hash": "zgoafw",
+   "ms": 8300,
+   "engine": "say:Majed"
+  },
+  "invoice-5": {
+   "hash": "qv69gr",
+   "ms": 6100,
+   "engine": "say:Majed"
+  },
+  "invoice-6": {
+   "hash": "17ityxx",
+   "ms": 4500,
+   "engine": "say:Majed"
+  },
+  "invoice-7": {
+   "hash": "1xpkpam",
+   "ms": 7300,
+   "engine": "say:Majed"
+  },
+  "invoice-8": {
+   "hash": "1e5trzy",
+   "ms": 5400,
+   "engine": "say:Majed"
+  },
+  "invoice-9": {
+   "hash": "q00h3k",
+   "ms": 4600,
+   "engine": "say:Majed"
+  },
+  "ads-0": {
+   "hash": "12vn60c",
+   "ms": 7700,
+   "engine": "say:Majed"
+  },
+  "ads-1": {
+   "hash": "9l87r9",
+   "ms": 8000,
+   "engine": "say:Majed"
+  },
+  "ads-2": {
+   "hash": "cj8apc",
+   "ms": 7000,
+   "engine": "say:Majed"
+  },
+  "ads-3": {
+   "hash": "1vhl486",
+   "ms": 10800,
+   "engine": "say:Majed"
+  },
+  "ads-4": {
+   "hash": "1kw17xq",
+   "ms": 10900,
+   "engine": "say:Majed"
+  },
+  "ads-5": {
+   "hash": "1cwjtzt",
+   "ms": 4300,
+   "engine": "say:Majed"
+  },
+  "ads-6": {
+   "hash": "1sotizt",
+   "ms": 7700,
+   "engine": "say:Majed"
+  },
+  "ads-7": {
+   "hash": "oodajo",
+   "ms": 8200,
+   "engine": "say:Majed"
+  },
+  "ads-8": {
+   "hash": "pu56e5",
+   "ms": 7100,
+   "engine": "say:Majed"
+  },
+  "ads-9": {
+   "hash": "c20x84",
+   "ms": 5200,
+   "engine": "say:Majed"
+  },
+  "meta-0": {
+   "hash": "17v336l",
+   "ms": 10400,
+   "engine": "say:Majed"
+  },
+  "meta-1": {
+   "hash": "1y2qbht",
+   "ms": 9500,
+   "engine": "say:Majed"
+  },
+  "meta-2": {
+   "hash": "3g8974",
+   "ms": 8500,
+   "engine": "say:Majed"
+  },
+  "meta-3": {
+   "hash": "1jixwlz",
+   "ms": 7900,
+   "engine": "say:Majed"
+  },
+  "meta-4": {
+   "hash": "1ecpngr",
+   "ms": 2728,
+   "engine": "say:Majed"
+  },
+  "meta-5": {
+   "hash": "iso32r",
+   "ms": 6900,
+   "engine": "say:Majed"
+  },
+  "meta-6": {
+   "hash": "1pymec7",
+   "ms": 8900,
+   "engine": "say:Majed"
+  },
+  "meta-7": {
+   "hash": "nxrkfr",
+   "ms": 7000,
+   "engine": "say:Majed"
+  },
+  "meta-8": {
+   "hash": "1cm25p1",
+   "ms": 9900,
+   "engine": "say:Majed"
+  },
+  "meta-9": {
+   "hash": "oyuunx",
+   "ms": 4100,
+   "engine": "say:Majed"
+  },
+  "report-0": {
+   "hash": "ptjd70",
+   "ms": 5300,
+   "engine": "say:Majed"
+  },
+  "report-1": {
+   "hash": "at8due",
+   "ms": 4900,
+   "engine": "say:Majed"
+  },
+  "report-2": {
+   "hash": "1fi3w98",
+   "ms": 1910,
+   "engine": "say:Majed"
+  },
+  "report-3": {
+   "hash": "1m063e8",
+   "ms": 9400,
+   "engine": "say:Majed"
+  },
+  "report-4": {
+   "hash": "1u8m3vw",
+   "ms": 4200,
+   "engine": "say:Majed"
+  },
+  "report-5": {
+   "hash": "1q23pyb",
+   "ms": 6400,
+   "engine": "say:Majed"
+  },
+  "report-6": {
+   "hash": "tuavwx",
+   "ms": 3800,
+   "engine": "say:Majed"
+  },
+  "team-0": {
+   "hash": "1a11rp5",
+   "ms": 6200,
+   "engine": "say:Majed"
+  },
+  "team-1": {
+   "hash": "3vt21i",
+   "ms": 3100,
+   "engine": "say:Majed"
+  },
+  "team-2": {
+   "hash": "6hs925",
+   "ms": 1054,
+   "engine": "say:Majed"
+  },
+  "team-3": {
+   "hash": "1dt20fy",
+   "ms": 813,
+   "engine": "say:Majed"
+  },
+  "team-4": {
+   "hash": "182y76h",
+   "ms": 8200,
+   "engine": "say:Majed"
+  },
+  "team-5": {
+   "hash": "11t8jef",
+   "ms": 5400,
+   "engine": "say:Majed"
+  },
+  "team-6": {
+   "hash": "k3izvx",
+   "ms": 6200,
+   "engine": "say:Majed"
+  },
+  "team-7": {
+   "hash": "17w0im3",
+   "ms": 7400,
+   "engine": "say:Majed"
+  },
+  "team-8": {
+   "hash": "rtbqcr",
+   "ms": 2680,
+   "engine": "say:Majed"
+  }
+ }
+}

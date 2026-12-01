@@ -43,6 +43,12 @@ export default async function GuidePage() {
         </div>
       </div>
 
+      <Link href="/portal/learn" className="pt-card pt-card-pad lr-guide-banner">
+        <span className="lr-guide-play"><Icon name="play" size={20} /></span>
+        <span><b>تفضّل الفيديو؟</b> شاهد الدروس المتحركة في «مركز التعلّم» — بصوت وترجمة، وكل درس أقل من دقيقتين.</span>
+        <Icon name="arrowLeft" size={18} />
+      </Link>
+
       <h2 className="pt-card-title" style={{ margin: '0 0 0.75rem' }}><Icon name="sparkles" size={16} /> الرحلة الكاملة: من أول اتصال إلى الفاتورة</h2>
       <div className="pt-steps" style={{ marginBottom: '2rem' }}>
         {journey.filter(s => user.role !== 'member' || ['/portal/projects', '/portal/tasks', '/portal'].includes(s.href)).map((s, i) => (

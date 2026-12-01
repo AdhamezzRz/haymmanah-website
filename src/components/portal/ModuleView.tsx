@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import { Icon } from './Icon'
 import { Spinner } from './ui'
 import { useRecords } from './data'
@@ -14,6 +15,7 @@ import { dealProbability, DEAL_CLOSED } from '@/portal/modules'
 import { fmtMoney, dayKey } from '@/portal/format'
 import { invoiceTotals } from '@/portal/zatca'
 import type { LineItem } from '@/portal/schema'
+import { LESSONS, canSee } from '@/portal/learn/lessons'
 
 const VIEW_META: Record<ViewKind, { label: string; icon: string }> = {
   table: { label: 'جدول', icon: 'table' },
@@ -26,6 +28,7 @@ export function ModuleView({ def, canWrite, role, initialRows }: { def: ModuleDe
   const search = useSearchParams()
   const { rows, loading, error, refresh } = useRecords(def.key, initialRows)
   const views = def.views?.length ? def.views : ['table' as ViewKind]
+  const lesson = LESSONS.find(l => l.modules?.includes(def.key) && canSee(l.audience, role ?? 'member'))
   const [view, setView] = useState<ViewKind>(views[0])
   const [q, setQ] = useState('')
   const [statusFilter, setStatusFilter] = useState<string[]>([])
@@ -95,6 +98,7 @@ export function ModuleView({ def, canWrite, role, initialRows }: { def: ModuleDe
           <p className="pt-lead">{def.description}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          {lesson && <Link href={`/portal/learn/${lesson.id}`} className="pt-btn pt-btn-ghost lr-lesson-btn" title={`درس متحرك: ${lesson.title}`}><Icon name="play" size={13} /> <span className="pt-hide-sm">درس قصير</span></Link>}
           <button type="button" className="pt-btn pt-btn-ghost" onClick={exportCsv} title="تنزيل الجدول كملف يفتح في Excel"><Icon name="download" /> <span className="pt-hide-sm">تصدير Excel</span></button>
           <button type="button" className="pt-btn pt-btn-ghost" onClick={() => refresh()} title="جلب آخر التغييرات"><Icon name="activity" /> <span className="pt-hide-sm">تحديث</span></button>
           {canWrite && <button type="button" className="pt-btn pt-btn-primary" onClick={() => setForm({ open: true })}><Icon name="plus" /> {def.newLabel}</button>}

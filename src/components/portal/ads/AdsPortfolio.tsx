@@ -49,6 +49,7 @@ export function AdsPortfolio({ isAdmin, connected, connectionName }: { isAdmin: 
             {connected ? `متصل بـ Meta${connectionName ? ` · ${connectionName}` : ''}` : 'Meta غير مربوط'}
           </span>
           {isAdmin && <Link href="/portal/ads/connect" className="pt-btn"><Icon name="meta" /> {connected ? 'إدارة الربط' : 'ربط Meta Business'}</Link>}
+          <Link href="/portal/learn/ads" className="pt-btn pt-btn-ghost lr-lesson-btn" title="درس متحرك: اقرأ أداء الإعلانات في دقيقة"><Icon name="play" size={13} /> <span className="pt-hide-sm">درس قصير</span></Link>
           <Link href="/portal/adaccounts" className="pt-btn pt-btn-ghost"><Icon name="settings" /> الحسابات</Link>
         </div>
       </div>

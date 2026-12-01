@@ -59,6 +59,7 @@ export function PortalShell({ user, modules, storageOk, storageDir, children }: 
     : pathname.startsWith('/portal/crm') ? 'المبيعات · CRM'
     : pathname.startsWith('/portal/ads') ? 'أداء الإعلانات'
     : pathname.startsWith('/portal/guide') ? 'دليل الاستخدام'
+    : pathname.startsWith('/portal/learn') ? 'مركز التعلّم'
     : modules.find(m => current(`/portal/${m.key}`))?.label ?? 'هيمنة'
 
   const navLink = (href: string, icon: string, label: string) => (
@@ -96,6 +97,7 @@ export function PortalShell({ user, modules, storageOk, storageDir, children }: 
               )
             })}
             <div className="pt-nav-label">مساعدة</div>
+            {navLink('/portal/learn', 'learn', 'مركز التعلّم')}
             {navLink('/portal/guide', 'guide', 'دليل الاستخدام')}
           </nav>
 
