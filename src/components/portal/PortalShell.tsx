@@ -52,7 +52,10 @@ export function PortalShell({ user, modules, storageOk, storageDir, children }: 
     router.refresh()
   }
 
-  const current = (href: string) => (href === '/portal' ? pathname === '/portal' : pathname === href || pathname.startsWith(`${href}/`))
+  const current = (href: string) =>
+    href === '/portal' ? pathname === '/portal'
+    : href === '/portal/studio' && pathname.startsWith('/portal/studio/media') ? false
+    : pathname === href || pathname.startsWith(`${href}/`)
   const title =
     pathname === '/portal' ? 'لوحة التحكم'
     : pathname.startsWith('/portal/settings') ? 'الإعدادات'
@@ -60,6 +63,8 @@ export function PortalShell({ user, modules, storageOk, storageDir, children }: 
     : pathname.startsWith('/portal/ads') ? 'أداء الإعلانات'
     : pathname.startsWith('/portal/guide') ? 'دليل الاستخدام'
     : pathname.startsWith('/portal/learn') ? 'مركز التعلّم'
+    : pathname.startsWith('/portal/studio/media') ? 'مكتبة الوسائط'
+    : pathname.startsWith('/portal/studio') ? 'استوديو الموقع'
     : modules.find(m => current(`/portal/${m.key}`))?.label ?? 'هيمنة'
 
   const navLink = (href: string, icon: string, label: string) => (
@@ -96,6 +101,9 @@ export function PortalShell({ user, modules, storageOk, storageDir, children }: 
                 </div>
               )
             })}
+            <div className="pt-nav-label">الموقع الإلكتروني</div>
+            {navLink('/portal/studio', 'globe', 'استوديو الموقع')}
+            {navLink('/portal/studio/media', 'image', 'مكتبة الوسائط')}
             <div className="pt-nav-label">مساعدة</div>
             {navLink('/portal/learn', 'learn', 'مركز التعلّم')}
             {navLink('/portal/guide', 'guide', 'دليل الاستخدام')}

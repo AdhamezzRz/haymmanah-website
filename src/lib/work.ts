@@ -40,6 +40,10 @@ export interface CaseStudy {
   moreVideos?: { video: string; poster: string; label?: string; withSound?: boolean }[]
   /** Real logo mark cropped from delivered creative, for the trusted-by strip. */
   logo?: { src: string; width: number; height: number }
+  /** Crop focus per image src, as a CSS object-position ("50% 30%"). Filled from the media library. */
+  focal?: Record<string, string>
+  /** Alt text per image src. Filled from the media library. */
+  alts?: Record<string, string>
   nextSlug: string
   disciplines: Discipline[]
 }

@@ -1,13 +1,14 @@
 import { ImageResponse } from 'next/og'
-import { getInsight } from '@/lib/insights'
+import { getSiteInsight } from '@/lib/site-content'
 import { loadOgFont } from '@/lib/ogFont'
 
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
+export const dynamic = 'force-dynamic'
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const ins = getInsight(slug)
+  const ins = (await getSiteInsight(slug)).item
   const fontData = await loadOgFont('700')
 
   return new ImageResponse(

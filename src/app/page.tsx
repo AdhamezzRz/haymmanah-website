@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/Button'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { faqSchema, BASE_URL } from '@/lib/schema'
-import { work } from '@/lib/work'
+import { getSiteWork, isPreview } from '@/lib/site-content'
+import { DraftBridge } from '@/components/site/DraftBridge'
 import { AmbientReel } from '@/components/work/AmbientReel'
 import { TrustedByMarquee } from '@/components/signature/TrustedByMarquee'
 import Link from 'next/link'
@@ -55,11 +56,14 @@ const testimonials = [
   { quote: 'الافتتاح تجاوز كل توقعاتنا. بنوا لنا جمهوراً قبل أن نفتح الأبواب.', author: 'عبدالله الغامدي', company: 'ويست أفينيو مول' },
 ]
 
-const featuredWork = work.slice(0, 3)
-const reelClients = work.filter(c => c.ambientReel)
-const logoClients = work.filter(c => c.logo)
+// The work strip, reels and logo wall follow what's published from the portal's website studio.
+export const dynamic = 'force-dynamic'
 
-export default function Home() {
+export default async function Home() {
+  const [work, preview] = await Promise.all([getSiteWork(), isPreview()])
+  const featuredWork = work.slice(0, 3)
+  const reelClients = work.filter(c => c.ambientReel)
+  const logoClients = work.filter(c => c.logo)
   return (
     <div style={{ background: 'var(--navy)', color: 'var(--ivory)', overflow: 'hidden' }}>
       <JsonLd data={faqSchema(homeFaqs)} />
@@ -356,6 +360,7 @@ export default function Home() {
         </div>
       </section>
 
+      {preview && <DraftBridge />}
     </div>
   )
 }

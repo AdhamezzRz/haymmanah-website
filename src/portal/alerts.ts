@@ -53,13 +53,15 @@ export async function dismissAlerts(userId: string, keys: string[]) {
 
 export async function computeAlerts(user: PortalUser, opts: { includeDismissed?: boolean } = {}): Promise<Alert[]> {
   const staff = user.role === 'admin' || user.role === 'manager'
-  const [team, tasks, deals, clients, invoices, content, dismissed] = await Promise.all([
+  const [team, tasks, deals, clients, invoices, content, productions, siteDocs, dismissed] = await Promise.all([
     user.role === 'admin' ? store.list('team') : Promise.resolve([] as BaseRecord[]),
     store.list('tasks'),
     staff ? store.list('deals') : Promise.resolve([] as BaseRecord[]),
     staff ? store.list('clients') : Promise.resolve([] as BaseRecord[]),
     staff ? store.list('invoices') : Promise.resolve([] as BaseRecord[]),
     store.list('content'),
+    store.list('productions'),
+    staff ? store.list('site_docs') : Promise.resolve([] as BaseRecord[]),
     dismissedKeys(user.id),
   ])
 
@@ -149,6 +151,30 @@ export async function computeAlerts(user: PortalUser, opts: { includeDismissed?:
     if (c.assignee === user.id || staff) {
       push({ key: `content-today:${c.id}:${today}`, severity: 'warning', icon: 'content', title: `منشور اليوم غير معتمد: ${String(c.title ?? '')}`, body: 'موعد نشره اليوم وحالته لم تصل «معتمد» بعد.', href: `/portal/content/${c.id}`, at: String(c.publishAt) })
     }
+  }
+
+  /* ── Media production: shoots today, deliveries running late ── */
+  for (const p of productions) {
+    if (p.lead !== user.id && !staff) continue
+    const title = String(p.title ?? '')
+    const href = `/portal/productions/${p.id}`
+    const done = ['delivered', 'onsite'].includes(String(p.status))
+    if (p.shootDate && dayKey(p.shootDate) === today && !done) {
+      push({ key: `shoot-today:${p.id}:${today}`, severity: 'warning', icon: 'camera', title: `تصوير اليوم: ${title}`, body: `${clientName(p.client) || 'جلسة إنتاج'}${p.location ? ` — ${String(p.location)}` : ''}.`, href, at: String(p.shootDate) })
+    }
+    const due = p.dueDate ? String(p.dueDate) : ''
+    if (due && !done && dayKey(due) < today) {
+      push({ key: `production-late:${p.id}:${due}`, severity: 'critical', icon: 'camera', title: `تسليم إنتاج متأخر: ${title}`, body: `كان التسليم ${fmtDate(due)} والمرحلة الحالية لم تصل «سُلّم».`, href, at: due })
+    }
+  }
+
+  /* ── Website studio: pages a teammate sent for approval ── */
+  for (const d of siteDocs) {
+    const rr = d.reviewRequested as { by?: string; at?: string } | null | undefined
+    if (!rr?.at || d.scheduled) continue
+    const draft = d.draft as { client?: string; title?: string } | undefined
+    const name = String(draft?.client ?? draft?.title ?? '')
+    push({ key: `site-review:${d.id}:${rr.at}`, severity: 'warning', icon: 'globe', title: `بانتظار اعتمادك للموقع: ${name}`, body: `أرسلها ${rr.by ?? 'أحد الفريق'} — راجع المعاينة ثم انشر.`, href: `/portal/studio/edit/${d.id}`, at: rr.at })
   }
 
   const visible = opts.includeDismissed ? out : out.filter(a => !dismissed[a.key])

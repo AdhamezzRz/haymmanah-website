@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { services, getService } from '@/lib/services'
-import { work } from '@/lib/work'
+import { getSiteWork } from '@/lib/site-content'
 import { LogoMark } from '@/components/signature/LogoMark'
 import { Reveal } from '@/components/ui/Reveal'
 import { Button } from '@/components/ui/Button'
@@ -9,6 +9,9 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { serviceSchema, breadcrumbSchema, BASE_URL } from '@/lib/schema'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+
+// Related case studies come from the website studio; refresh them every 10 minutes.
+export const revalidate = 600
 
 export function generateStaticParams() {
   return services.map(s => ({ slug: s.slug }))
@@ -37,7 +40,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const s = getService(slug)
   if (!s) notFound()
 
-  const related = work.filter(c => s.relatedCaseSlugs.includes(c.slug))
+  const related = (await getSiteWork()).filter(c => s.relatedCaseSlugs.includes(c.slug))
 
   const schemas = [
     serviceSchema(s),

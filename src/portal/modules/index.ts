@@ -367,6 +367,70 @@ export const content: ModuleDef = {
   ],
 }
 
+/** Shoots, edits and design runs — the production side of the content the site shows. */
+export const PRODUCTION_STAGES: Option[] = [
+  { value: 'brief', label: 'فكرة / بريف', color: '#6B7A99' },
+  { value: 'planning', label: 'تخطيط وسكربت', color: '#4C63C7' },
+  { value: 'scheduled', label: 'موعد التصوير محدد', color: '#1F8FB8' },
+  { value: 'shooting', label: 'تصوير', color: '#C47A4A' },
+  { value: 'editing', label: 'مونتاج / تصميم', color: '#B0589E' },
+  { value: 'review', label: 'مراجعة العميل', color: '#D98E04' },
+  { value: 'delivered', label: 'سُلّم للعميل', color: '#2E9E6B' },
+  { value: 'onsite', label: 'منشور في موقعنا', color: '#0B6B3A' },
+]
+
+export const productions: ModuleDef = {
+  key: 'productions',
+  label: 'الإنتاج الإعلامي',
+  singular: 'إنتاج',
+  newLabel: 'إنتاج جديد',
+  description: 'جلسات التصوير والمونتاج والتصميم لكل عميل — من الفكرة إلى التسليم، ثم إلى صفحة الأعمال في موقعنا.',
+  icon: 'camera',
+  color: '#8E5BD0',
+  titleField: 'title',
+  subtitleField: 'client',
+  statusField: 'status',
+  defaultSort: { key: 'shootDate', dir: 'asc' },
+  views: ['board', 'calendar', 'table'],
+  calendarField: 'shootDate',
+  permissions: { read: ALL_ROLES, write: ALL_ROLES },
+  nav: true,
+  group: 'work',
+  help: {
+    what: 'كل جلسة إنتاج (تصوير منتجات، ريلز، تغطية فعالية، بودكاست، تصميم بوسترات) تمر بمراحل: فكرة ← تخطيط ← موعد التصوير ← تصوير ← مونتاج ← مراجعة العميل ← تسليم ← منشور في موقعنا.',
+    example: 'مثال: «تصوير قائمة الشتاء» لمطعم روزا، الخميس ٤ عصراً في الفرع، المصوّر خالد، ٨ ريلز و٢٠ صورة. بعد التسليم ترفع أفضل اللقطات لمكتبة الوسائط وتضيفها لدراسة الحالة.',
+    tips: [
+      'اسحب البطاقة بين الأعمدة في عرض «لوحة» لتغيير مرحلتها.',
+      'إذا ظهر أشخاص في المادة، فعّل «يظهر أشخاص» وتأكد من الموافقة — الموقع لا يشغّل وجوه الناس تلقائياً بلا صوت.',
+      'في مكتبة الوسائط اربط كل ملف بجلسة الإنتاج ليسهل إيجاده لاحقاً.',
+    ],
+  },
+  fields: [
+    { key: 'title', label: 'اسم الجلسة', type: 'text', required: true, table: true, search: true, placeholder: 'مثال: تصوير قائمة الشتاء' },
+    { key: 'client', label: 'العميل', type: 'relation', relation: 'clients', required: true, half: true, table: true },
+    { key: 'type', label: 'نوع الإنتاج', type: 'select', half: true, table: true, default: 'video', options: [
+      { value: 'photo', label: 'تصوير فوتوغرافي', color: '#4C63C7' },
+      { value: 'video', label: 'فيديو / ريلز', color: '#C4302B' },
+      { value: 'event', label: 'تغطية فعالية', color: '#D98E04' },
+      { value: 'podcast', label: 'بودكاست', color: '#8E5BD0' },
+      { value: 'design', label: 'تصميم بوسترات', color: '#B0589E' },
+      { value: 'influencer', label: 'مدونين ومؤثرين', color: '#2E9E6B' },
+    ] },
+    { key: 'status', label: 'المرحلة', type: 'select', required: true, default: 'brief', table: true, options: PRODUCTION_STAGES },
+    { key: 'shootDate', label: 'موعد التصوير', type: 'datetime', half: true, table: true, help: 'يظهر في تقويم الإنتاج' },
+    { key: 'dueDate', label: 'موعد التسليم', type: 'date', half: true, table: true, help: 'سيصلك تنبيه إن تأخر' },
+    { key: 'location', label: 'المكان', type: 'text', half: true, placeholder: 'مثال: فرع العليا / استوديو هيمنة' },
+    { key: 'lead', label: 'المسؤول عن الجلسة', type: 'relation', relation: 'team', half: true, table: true },
+    { key: 'crew', label: 'الطاقم', type: 'tags', help: 'المصوّر، المونتير، المودل…' },
+    { key: 'shotList', label: 'قائمة اللقطات / المخرجات', type: 'checklist' },
+    { key: 'people', label: 'يظهر أشخاص يمكن التعرف عليهم', type: 'boolean', half: true, help: 'المادة التي فيها وجوه تُعرض في الموقع بزر تشغيل مع الصوت فقط' },
+    { key: 'consent', label: 'موافقة الظهور موقّعة', type: 'boolean', half: true },
+    { key: 'budget', label: 'تكلفة الإنتاج (ر.س)', type: 'money', half: true, min: 0, writeRoles: STAFF_ROLES },
+    { key: 'driveUrl', label: 'مجلد المواد الخام (Drive)', type: 'url', half: true },
+    { key: 'notes', label: 'ملاحظات', type: 'textarea', search: true },
+  ],
+}
+
 /* ── Finance ────────────────────────────────────────────────────────── */
 
 export const invoices: ModuleDef = {
@@ -547,7 +611,7 @@ export const adaccounts: ModuleDef = {
   ],
 }
 
-export const modules: ModuleDef[] = [clients, deals, interactions, projects, tasks, content, invoices, expenses, adaccounts, team]
+export const modules: ModuleDef[] = [clients, deals, interactions, projects, tasks, content, productions, invoices, expenses, adaccounts, team]
 
 export const moduleMap: Record<string, ModuleDef> = Object.fromEntries(modules.map(m => [m.key, m]))
 

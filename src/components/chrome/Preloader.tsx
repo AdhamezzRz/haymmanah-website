@@ -22,7 +22,8 @@ export function Preloader() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    if (sessionStorage.getItem('haymanah-loaded')) {
+    // Inside the portal's live preview frame the intro would replay on every edit.
+    if (sessionStorage.getItem('haymanah-loaded') || window.self !== window.top) {
       setDone(true)
       return
     }

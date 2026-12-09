@@ -1,5 +1,7 @@
-import { notFound } from 'next/navigation'
-import { insights, getInsight, getRelatedInsights } from '@/lib/insights'
+import { notFound, permanentRedirect } from 'next/navigation'
+import { getSiteInsight, relatedInsights, isPreview } from '@/lib/site-content'
+import { renderArticle } from '@/lib/article'
+import { DraftBridge } from '@/components/site/DraftBridge'
 import { LogoMark } from '@/components/signature/LogoMark'
 import { Reveal } from '@/components/ui/Reveal'
 import { Button } from '@/components/ui/Button'
@@ -8,13 +10,12 @@ import { blogPostingSchema, breadcrumbSchema, faqSchema, BASE_URL } from '@/lib/
 import Link from 'next/link'
 import type { Metadata } from 'next'
 
-export function generateStaticParams() {
-  return insights.map(i => ({ slug: i.slug }))
-}
+// Articles are written and published from the portal's website studio.
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const ins = getInsight(slug)
+  const ins = (await getSiteInsight(slug)).item
   if (!ins) return {}
   const url = `${BASE_URL}/insights/${ins.slug}`
   return {
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: ins.title,
       description: ins.excerpt,
       publishedTime: ins.date,
-      modifiedTime: ins.date,
+      modifiedTime: ins.updatedAt ?? ins.date,
       section: ins.topic,
       tags: ins.keywords,
       images: [{ url: `${BASE_URL}/logo.png`, width: 280, height: 153, alt: ins.title }],
@@ -45,25 +46,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function InsightPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const ins = getInsight(slug)
-  if (!ins) notFound()
+  const { item: ins, all, redirect } = await getSiteInsight(slug)
+  if (!ins) {
+    if (redirect) permanentRedirect(`/insights/${redirect}`)
+    notFound()
+  }
+  const preview = await isPreview()
 
-  const related = getRelatedInsights(slug, ins.topic, 3)
+  const related = relatedInsights(all, slug, ins.topic, 3)
 
-  const bodyHtml = ins.body
-    .split('\n\n')
-    .map(block => {
-      if (block.startsWith('## ')) {
-        return `<h2 style="font-family:var(--font-role-heading);font-size:var(--text-h3);color:var(--ivory);margin:2.5rem 0 1rem;line-height:1.3">${block.slice(3)}</h2>`
-      }
-      if (block.match(/^[١٢٣٤٥٦٧٨٩]\d?\./)) {
-        const processed = block.replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--ivory)">$1</strong>')
-        return `<p style="font-family:var(--font-role-body);font-size:var(--text-body);color:var(--muted);line-height:1.9;padding-inline-start:1rem">${processed}</p>`
-      }
-      const processed = block.replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--ivory)">$1</strong>')
-      return `<p style="font-family:var(--font-role-body);font-size:var(--text-body);color:var(--muted);line-height:1.9">${processed}</p>`
-    })
-    .join('')
+  const bodyHtml = renderArticle(ins.body)
 
   const schemas = [
     blogPostingSchema(ins),
@@ -217,6 +209,7 @@ export default async function InsightPage({ params }: { params: Promise<{ slug: 
           </div>
         </Reveal>
       </section>
+      {preview && <DraftBridge />}
     </div>
   )
 }

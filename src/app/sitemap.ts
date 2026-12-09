@@ -1,7 +1,6 @@
 import { MetadataRoute } from 'next'
 import { services } from '@/lib/services'
-import { work } from '@/lib/work'
-import { insights } from '@/lib/insights'
+import { getSiteWork, getSiteInsights } from '@/lib/site-content'
 
 const BASE = 'https://haymanah.sa'
 
@@ -11,7 +10,10 @@ function parseDate(d: string): Date {
   return new Date(iso)
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = 'force-dynamic'
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [work, insights] = await Promise.all([getSiteWork(), getSiteInsights()])
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${BASE}/`,         lastModified: new Date(), changeFrequency: 'weekly',  priority: 1.0 },
     { url: `${BASE}/services`, lastModified: new Date(), changeFrequency: 'weekly',  priority: 0.9 },
@@ -41,7 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const insightRoutes: MetadataRoute.Sitemap = insights.map(i => ({
     url: `${BASE}/insights/${i.slug}`,
-    lastModified: parseDate(i.date),
+    lastModified: i.updatedAt ? new Date(i.updatedAt) : parseDate(i.date),
     changeFrequency: 'monthly',
     priority: 0.65,
   }))

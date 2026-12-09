@@ -1,4 +1,5 @@
-import { insights } from '@/lib/insights'
+import { getSiteInsights, isPreview } from '@/lib/site-content'
+import { DraftBridge } from '@/components/site/DraftBridge'
 import { LogoMark } from '@/components/signature/LogoMark'
 import { Reveal } from '@/components/ui/Reveal'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -13,7 +14,10 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', url: `${BASE_URL}/insights`, title: 'مقالات التسويق الرقمي — هيمنة', description: 'رؤى عميقة حول التسويق الرقمي في السوق السعودي.' },
 }
 
-export default function InsightsPage() {
+export const dynamic = 'force-dynamic'
+
+export default async function InsightsPage() {
+  const [insights, preview] = await Promise.all([getSiteInsights(), isPreview()])
   const [featured, ...rest] = insights
 
   return (
@@ -46,7 +50,7 @@ export default function InsightsPage() {
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
 
           {/* Featured */}
-          <Reveal>
+          {featured && <Reveal>
             <Link
               href={`/insights/${featured.slug}`}
               style={{ display: 'block', background: 'var(--navy-2)', border: '1px solid rgba(76,99,199,0.15)', borderRadius: 8, padding: '3rem', textDecoration: 'none', marginBottom: '3rem', position: 'relative', overflow: 'hidden' }}
@@ -64,7 +68,7 @@ export default function InsightsPage() {
                 <p style={{ fontFamily: 'var(--font-role-heading)', fontSize: 'var(--text-small)', color: 'var(--gold)' }}>{featured.readingTime} دقائق قراءة ←</p>
               </div>
             </Link>
-          </Reveal>
+          </Reveal>}
 
           {/* Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
@@ -86,6 +90,7 @@ export default function InsightsPage() {
           </div>
         </div>
       </section>
+      {preview && <DraftBridge />}
     </div>
   )
 }

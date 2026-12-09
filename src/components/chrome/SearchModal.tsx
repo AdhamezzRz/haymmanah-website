@@ -3,26 +3,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
-import { work } from '@/lib/work'
-import { insights } from '@/lib/insights'
-
 type Result = { href: string; title: string; sub: string; kind: 'أعمالنا' | 'المقالات' }
 
-const workResults: Result[] = work.map(c => ({
-  href: `/work/${c.slug}`,
-  title: c.client,
-  sub: `${c.sector} — ${c.tagline}`,
-  kind: 'أعمالنا',
-}))
-
-const insightResults: Result[] = insights.map(a => ({
-  href: `/insights/${a.slug}`,
-  title: a.title,
-  sub: a.topic,
-  kind: 'المقالات',
-}))
-
-const allResults = [...workResults, ...insightResults]
+/** Built from what's published in the portal's website studio; fetched the first time search opens. */
+let index: Promise<Result[]> | null = null
+function loadIndex(): Promise<Result[]> {
+  index ??= fetch('/api/site/search')
+    .then(r => (r.ok ? r.json() : { results: [] }))
+    .then((b: { results?: Result[] }) => b.results ?? [])
+    .catch(() => { index = null; return [] })
+  return index
+}
 
 function matches(r: Result, q: string) {
   const haystack = `${r.title} ${r.sub} ${r.kind}`.toLowerCase()
@@ -32,6 +23,7 @@ function matches(r: Result, q: string) {
 export function SearchModal() {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [allResults, setAllResults] = useState<Result[]>([])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -46,6 +38,7 @@ export function SearchModal() {
   }, [])
 
   useEffect(() => {
+    if (open) loadIndex().then(setAllResults)
     document.body.style.overflow = open ? 'hidden' : ''
     if (!open) setQuery('')
     return () => { document.body.style.overflow = '' }
@@ -54,7 +47,7 @@ export function SearchModal() {
   const results = useMemo(() => {
     if (!query.trim()) return []
     return allResults.filter(r => matches(r, query.trim())).slice(0, 8)
-  }, [query])
+  }, [query, allResults])
 
   return (
     <>

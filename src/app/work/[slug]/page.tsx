@@ -1,6 +1,7 @@
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import Image from 'next/image'
-import { work, getCase } from '@/lib/work'
+import { getSiteCase, isPreview } from '@/lib/site-content'
+import { DraftBridge } from '@/components/site/DraftBridge'
 import { LogoMark } from '@/components/signature/LogoMark'
 import { SectorIcon, DisciplineIcon } from '@/components/work/icons'
 import { disciplineColors } from '@/lib/work'
@@ -12,13 +13,12 @@ import { Button } from '@/components/ui/Button'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 
-export function generateStaticParams() {
-  return work.map(c => ({ slug: c.slug }))
-}
+// Content comes from the portal's website studio, so every request reads the latest published version.
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const c = getCase(slug)
+  const c = (await getSiteCase(slug)).item
   if (!c) return {}
   return {
     title: `${c.client} — أعمال هيمنة`,
@@ -28,10 +28,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function CasePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const c = getCase(slug)
-  if (!c) notFound()
+  const { item: c, all, redirect } = await getSiteCase(slug)
+  if (!c) {
+    if (redirect) permanentRedirect(`/work/${redirect}`)
+    notFound()
+  }
+  const preview = await isPreview()
 
-  const nextCase = getCase(c.nextSlug)
+  const nextCase = all.find(x => x.slug === c.nextSlug && x.slug !== c.slug)
 
   return (
     <div style={{ background: 'var(--navy)', color: 'var(--ivory)', minHeight: '100vh' }}>
@@ -177,10 +181,10 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
                   <div style={{ position: 'relative', aspectRatio: '4 / 5', borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(76,99,199,0.15)' }}>
                     <Image
                       src={src}
-                      alt={`${c.client} — تصميم ${i + 1}`}
+                      alt={c.alts?.[src] ?? `${c.client} — تصميم ${i + 1}`}
                       fill
                       sizes="(max-width: 768px) 45vw, 220px"
-                      style={{ objectFit: 'cover' }}
+                      style={{ objectFit: 'cover', objectPosition: c.focal?.[src] }}
                     />
                   </div>
                 </Reveal>
@@ -366,6 +370,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           </div>
         </section>
       )}
+      {preview && <DraftBridge />}
     </div>
   )
 }

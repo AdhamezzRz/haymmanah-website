@@ -9,6 +9,8 @@ export interface Insight {
   keywords: string[]
   faqs?: { q: string; a: string }[]
   body: string
+  /** ISO time of the last published edit (set by the website studio). */
+  updatedAt?: string
 }
 
 export const insights: Insight[] = [
