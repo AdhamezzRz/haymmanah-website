@@ -17,6 +17,7 @@ import { store } from '@/portal/store'
 import { DOCS, materialize, seededKeys, stripWork } from '@/portal/studio/docs'
 import { MEDIA } from '@/portal/studio/media'
 import type { InsightData, MediaItem, SiteDoc, WorkData } from '@/portal/studio/shared'
+import { productionSeed, type ProductionPage } from './production'
 
 export async function isPreview(): Promise<boolean> {
   try { return (await draftMode()).isEnabled } catch { return false }
@@ -41,7 +42,7 @@ async function load(kind: 'work' | 'insight', preview: boolean): Promise<Loaded<
     const data = preview ? d.draft : !d.hidden ? d.live : null
     if (!data || slugs.has(data.slug)) continue
     slugs.add(data.slug)
-    items.push(data)
+    items.push(data as WorkData | InsightData)
     for (const old of d.oldSlugs ?? []) redirects.set(old, data.slug)
     if (preview && d.live && d.live.slug !== data.slug) redirects.set(d.live.slug, data.slug)
   }
@@ -108,4 +109,27 @@ export function relatedInsights(all: Insight[], slug: string, topic: string, cou
   const same = all.filter(i => i.slug !== slug && i.topic === topic)
   const other = all.filter(i => i.slug !== slug && i.topic !== topic)
   return [...same, ...other].slice(0, count)
+}
+
+/**
+ * The production department page: the live version (or the draft in preview),
+ * the seed if the studio never imported it, and null if the team hid it.
+ */
+export async function getProductionPage(): Promise<ProductionPage | null> {
+  if (process.env.NEXT_PHASE === 'phase-production-build') return productionSeed
+  const preview = await isPreview()
+  try {
+    const doc = ((await store.list(DOCS)) as unknown as SiteDoc[]).map(materialize).find(d => d.kind === 'page' && d.slug === 'production')
+    if (!doc) return productionSeed
+    if (preview) return doc.draft as ProductionPage
+    return doc.live && !doc.hidden ? (doc.live as ProductionPage) : null
+  } catch {
+    return productionSeed
+  }
+}
+
+/** People-in-footage flags for a set of videos (true = an identifiable person appears). */
+export async function peopleFlags(srcs: string[]): Promise<Record<string, boolean>> {
+  const media = await mediaIndex()
+  return Object.fromEntries(srcs.map(s => [s, !!media.get(s)?.people]))
 }

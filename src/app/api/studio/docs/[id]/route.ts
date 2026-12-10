@@ -4,7 +4,7 @@ import { studioUser, isStaff } from '@/portal/studio/http'
 import { DOCS, getDoc, saveDoc, addRevision, listRevisions, removeRevisions, slugOwner } from '@/portal/studio/docs'
 import { listMedia } from '@/portal/studio/media'
 import { sanitize } from '@/portal/studio/validate'
-import { checkInsight, checkWork } from '@/portal/studio/seo'
+import { checkDoc } from '@/portal/studio/seo'
 import { docStatus, docTitle, docPath, changedFields, type SiteDoc, type InsightData, type WorkData, type DocData } from '@/portal/studio/shared'
 
 export const dynamic = 'force-dynamic'
@@ -57,7 +57,7 @@ function cleanForLive(d: SiteDoc, data: DocData): DocData {
 
 async function publishProblems(d: SiteDoc): Promise<string[]> {
   const media = new Map((await listMedia()).map(m => [m.src, m]))
-  const report = d.kind === 'work' ? checkWork(d.draft as WorkData, media) : checkInsight(d.draft as InsightData, media)
+  const report = checkDoc(d.kind, d.draft, media)
   const out = report.errors.map(e => e.label)
   const owner = await slugOwner(d.kind, d.draft.slug, d.id)
   if (owner) out.push(`الرابط «${d.draft.slug}» مستخدم في «${docTitle(owner.kind, owner.draft)}»`)
@@ -143,6 +143,7 @@ export async function POST(req: Request, { params }: Ctx) {
       return json(await view(next!))
     }
     case 'duplicate': {
+      if (d.kind === 'page') return fail('صفحات الموقع الثابتة لا تُنسخ')
       let slug = `${d.draft.slug}-copy`
       for (let n = 2; await slugOwner(d.kind, slug); n++) slug = `${d.draft.slug}-copy-${n}`
       const draft = { ...d.draft, slug } as DocData
@@ -164,6 +165,7 @@ export async function DELETE(_req: Request, { params }: Ctx) {
   const id = (await params).id
   const d = await getDoc(id)
   if (!d) return fail('غير موجود', 404)
+  if (d.kind === 'page') return fail('صفحات الموقع الثابتة لا تُحذف — يمكنك إخفاؤها', 400)
   await store.remove(DOCS, id)
   await removeRevisions(id)
   await logActivity({ userId: user.id, userName: user.name, module: 'studio', recordId: id, recordTitle: docTitle(d.kind, d.draft), action: 'delete', summary: d.live ? 'حذف من الموقع نهائياً' : 'حذف مسودة' })

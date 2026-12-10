@@ -431,6 +431,81 @@ export const productions: ModuleDef = {
   ],
 }
 
+/* ── Website inquiries ───────────────────────────────────────────── */
+/** Requests that come in from the public site's forms (production packages, contact). */
+export const INQUIRY_STAGES: Option[] = [
+  { value: 'new', label: 'جديد', color: '#C4302B' },
+  { value: 'contacted', label: 'تم التواصل', color: '#D98E04' },
+  { value: 'consultation', label: 'استشارة تشخيصية', color: '#4C63C7' },
+  { value: 'proposal', label: 'عرض مُرسل', color: '#8E5BD0' },
+  { value: 'won', label: 'تم التعاقد', color: '#2E9E6B' },
+  { value: 'lost', label: 'لم يتم', color: '#8A8F9E' },
+]
+
+export const INQUIRY_SOURCES: Option[] = [
+  { value: 'production-custom', label: 'استمارة الباقة المخصصة', color: '#8E5BD0' },
+  { value: 'production-package', label: 'حجز باقة إنتاج', color: '#B0589E' },
+  { value: 'contact', label: 'صفحة تواصل معنا', color: '#1F8FB8' },
+  { value: 'callback', label: 'طلب اتصال سريع', color: '#2E9E6B' },
+]
+
+export const inquiries: ModuleDef = {
+  key: 'inquiries',
+  label: 'طلبات الموقع',
+  singular: 'طلب',
+  newLabel: 'طلب جديد',
+  description: 'كل طلب يصل من موقع himna.sa — استمارة الباقة المخصصة، حجز الباقات، وتواصل معنا — من وصوله حتى التعاقد.',
+  icon: 'mail',
+  color: '#C4302B',
+  titleField: 'name',
+  subtitleField: 'company',
+  statusField: 'status',
+  defaultSort: { key: 'createdAt', dir: 'desc' },
+  views: ['board', 'table'],
+  permissions: { read: STAFF_ROLES, write: STAFF_ROLES },
+  nav: true,
+  group: 'crm',
+  help: {
+    what: 'حين يرسل عميل محتمل استمارة من الموقع تظهر هنا فوراً مع كل ما كتبه، ويصلك تنبيه. اسحب البطاقة بين المراحل: جديد ← تم التواصل ← استشارة تشخيصية ← عرض مُرسل ← تعاقد.',
+    example: 'مثال: «سارة — مقهى ورد» طلبت باقة نمو، ٨ ريلز شهرياً. تتصل بها وتنقلها إلى «استشارة تشخيصية» — يبدأ عدّاد الـ٤٨ ساعة للعرض المكتوب، وينبّهك النظام إن تأخر.',
+    tips: [
+      'وعدنا العميل في الصفحة بعرض مكتوب خلال ٤٨ ساعة بعد الاستشارة — النظام يذكّرك قبل انتهاء المهلة.',
+      'اربط الطلب بعميل في «العملاء» حين يتعاقد ليبقى تاريخه كاملاً.',
+    ],
+  },
+  fields: [
+    { key: 'name', label: 'الاسم', type: 'text', required: true, table: true, search: true, half: true },
+    { key: 'company', label: 'الشركة أو العلامة', type: 'text', table: true, search: true, half: true },
+    { key: 'phone', label: 'الجوال', type: 'phone', table: true, half: true },
+    { key: 'email', label: 'البريد', type: 'email', half: true, search: true },
+    { key: 'status', label: 'المرحلة', type: 'select', required: true, default: 'new', table: true, options: INQUIRY_STAGES },
+    { key: 'source', label: 'المصدر', type: 'select', options: INQUIRY_SOURCES, half: true, table: true, default: 'production-custom' },
+    { key: 'package', label: 'الباقة المطلوبة', type: 'text', half: true, table: true },
+    { key: 'owner', label: 'المسؤول', type: 'relation', relation: 'team', half: true, table: true },
+    { key: 'client', label: 'العميل في النظام', type: 'relation', relation: 'clients', half: true, help: 'اربطه بعد التعاقد' },
+    { key: 'contactMethod', label: 'طريقة التواصل المفضلة', type: 'text', half: true },
+    { key: 'contactTime', label: 'الوقت المفضل للاتصال', type: 'text', half: true },
+    { key: 'sector', label: 'القطاع', type: 'text', half: true, table: true },
+    { key: 'hasIdentity', label: 'لديه هوية بصرية؟', type: 'text', half: true },
+    { key: 'socials', label: 'حساباته على المنصات', type: 'textarea' },
+    { key: 'services', label: 'ما يحتاجه', type: 'tags' },
+    { key: 'reels', label: 'الريلز شهرياً', type: 'text', half: true },
+    { key: 'photos', label: 'الصور شهرياً', type: 'text', half: true },
+    { key: 'location', label: 'مكان التصوير', type: 'text', half: true },
+    { key: 'budget', label: 'الميزانية الشهرية', type: 'text', half: true, table: true },
+    { key: 'contractType', label: 'نوع التعاقد', type: 'text', half: true },
+    { key: 'talent', label: 'يحتاج ممثلين أو مواهب؟', type: 'text', half: true },
+    { key: 'startWhen', label: 'متى يريد البدء', type: 'text', half: true },
+    { key: 'details', label: 'وصف المشروع', type: 'textarea', search: true },
+    { key: 'refLinks', label: 'أعمال تعجبه', type: 'textarea' },
+    { key: 'proposalDue', label: 'موعد تسليم العرض المكتوب', type: 'datetime', half: true, help: 'يُضبط تلقائياً بعد ٤٨ ساعة من نقل الطلب إلى «استشارة تشخيصية»' },
+    { key: 'proposalValue', label: 'قيمة العرض الشهرية (ر.س)', type: 'money', half: true, min: 0 },
+    { key: 'lostReason', label: 'سبب عدم التعاقد', type: 'text', showIf: { field: 'status', in: ['lost'] } },
+    { key: 'notes', label: 'ملاحظات الفريق', type: 'textarea', search: true },
+    { key: 'page', label: 'أُرسل من', type: 'text', readonly: true },
+  ],
+}
+
 /* ── Finance ────────────────────────────────────────────────────────── */
 
 export const invoices: ModuleDef = {
@@ -611,7 +686,7 @@ export const adaccounts: ModuleDef = {
   ],
 }
 
-export const modules: ModuleDef[] = [clients, deals, interactions, projects, tasks, content, productions, invoices, expenses, adaccounts, team]
+export const modules: ModuleDef[] = [inquiries, clients, deals, interactions, projects, tasks, content, productions, invoices, expenses, adaccounts, team]
 
 export const moduleMap: Record<string, ModuleDef> = Object.fromEntries(modules.map(m => [m.key, m]))
 

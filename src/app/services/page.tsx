@@ -303,6 +303,20 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {/* ── Production department ── */}
+      <section style={{ padding: '0 2rem 6rem' }}>
+        <Reveal>
+          <Link href="/services/production" className="svc-prod-band" style={{ maxWidth: 1240, margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '1.5rem 2rem', alignItems: 'center', padding: 'clamp(1.75rem,4vw,2.75rem) clamp(1.5rem,4vw,3rem)', borderRadius: 20, background: 'var(--ink)', color: '#EEF3FB', textDecoration: 'none', position: 'relative', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', zIndex: 1, flex: '1 1 420px' }}>
+              <p style={{ fontFamily: 'var(--font-role-heading)', fontSize: 'var(--text-eyebrow)', letterSpacing: '0.2em', color: 'var(--gold-bright)', margin: '0 0 0.75rem' }}>قسم الإنتاج</p>
+              <h2 style={{ fontFamily: 'var(--font-role-display)', fontSize: 'clamp(1.6rem,3vw,2.4rem)', margin: '0 0 0.6rem', lineHeight: 1.2, color: '#fff' }}>التصوير والمونتاج بمعايير إنتاج احترافية</h2>
+              <p style={{ fontFamily: 'var(--font-role-body)', margin: 0, color: 'rgba(238,243,251,0.72)', lineHeight: 1.8, maxWidth: '58ch' }}>فيديو إعلاني، تصوير فوتوغرافي، ريلز، موشن جرافيك، بودكاست وتغطية فعاليات — بباقات شهرية واضحة أو باقة مخصصة لك.</p>
+            </div>
+            <span style={{ position: 'relative', zIndex: 1, fontFamily: 'var(--font-role-heading)', fontWeight: 700, padding: '0.9rem 1.6rem', borderRadius: 10, background: 'linear-gradient(135deg, var(--gold-bright), #fff 140%)', color: '#12163A', whiteSpace: 'nowrap' }}>الباقات والأسعار ←</span>
+          </Link>
+        </Reveal>
+      </section>
+
       {/* ── Ad platforms deep-dive ── */}
       <section style={{ padding: '5rem 2rem', background: 'var(--ink)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', insetInlineEnd: '-4rem', top: '50%', transform: 'translateY(-50%)', opacity: 0.03, pointerEvents: 'none' }}>

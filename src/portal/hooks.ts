@@ -46,6 +46,16 @@ export function beforeSave(
     }
   }
 
+  if (def.key === 'inquiries') {
+    if ('status' in data && data.status !== existing?.status) {
+      data.statusChangedAt = now()
+      // The page promises a written proposal within 48h of the consultation.
+      if (data.status === 'consultation' && !next.proposalDue) data.proposalDue = new Date(Date.now() + 48 * 3600e3).toISOString()
+      if (data.status === 'proposal' && !next.proposalSentAt) data.proposalSentAt = now()
+    }
+    if (!existing && !next.owner) data.owner = user.id
+  }
+
   if (def.key === 'deals') {
     const wasClosed = DEAL_CLOSED.includes(String(existing?.stage ?? ''))
     const isClosed = DEAL_CLOSED.includes(String(next.stage ?? ''))

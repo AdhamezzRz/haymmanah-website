@@ -15,9 +15,10 @@ import { Icon } from '../Icon'
 import { Drawer, RelTime, useToast, useConfirm } from '../ui'
 import { sapi, StudioError, useMedia } from './client'
 import { WorkForm, InsightForm } from './Forms'
+import { PageForm } from './PageForm'
 import { ScoreRing } from './Ring'
-import { checkInsight, checkWork, type Check, type Report } from '@/portal/studio/seo'
-import { STATUS_META, docPath, docTitle, type DocStatus, type SiteDoc, type WorkData, type InsightData, type DocData } from '@/portal/studio/shared'
+import { checkDoc, type Check, type Report } from '@/portal/studio/seo'
+import { STATUS_META, docPath, docTitle, type DocStatus, type DocKind, type SiteDoc, type WorkData, type InsightData, type PageData, type DocData } from '@/portal/studio/shared'
 
 export interface EditorView {
   doc: SiteDoc
@@ -33,7 +34,7 @@ type Save = 'idle' | 'saving' | 'saved' | 'error' | 'conflict'
 const DEVICES = { desktop: { w: 1366, icon: 'desktop', label: 'كمبيوتر' }, tablet: { w: 834, icon: 'tablet', label: 'تابلت' }, mobile: { w: 390, icon: 'mobile', label: 'جوال' } } as const
 type Device = keyof typeof DEVICES
 
-function LivePreview({ docId, path, device, pingRef }: { docId: string; path: string; device: Device; pingRef: React.MutableRefObject<(path: string) => void> }) {
+function LivePreview({ docId, path, device, pingRef, scrollRef }: { docId: string; path: string; device: Device; pingRef: React.MutableRefObject<(path: string) => void>; scrollRef?: React.MutableRefObject<(id: string) => void> }) {
   const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const [size, setSize] = useState({ w: 800, h: 600 })
@@ -56,6 +57,12 @@ function LivePreview({ docId, path, device, pingRef }: { docId: string; path: st
       } catch { /* cross-origin while loading */ }
     }
   }, [pingRef])
+  useEffect(() => {
+    if (!scrollRef) return
+    scrollRef.current = (id: string) => {
+      try { frame.current?.contentWindow?.postMessage({ type: 'hm-studio-scroll', id }, window.location.origin) } catch { /* loading */ }
+    }
+  }, [scrollRef])
   const dw = DEVICES[device].w
   const scale = Math.min(1, (size.w - (device === 'desktop' ? 0 : 32)) / dw)
   return (
@@ -82,7 +89,7 @@ function LivePreview({ docId, path, device, pingRef }: { docId: string; path: st
 /* ── Readiness panel ──────────────────────────────────────────────── */
 
 
-function Checks({ report, kind }: { report: Report; kind: 'work' | 'insight' }) {
+function Checks({ report, kind }: { report: Report; kind: DocKind }) {
   const [open, setOpen] = useState(true)
   const order = { error: 0, warn: 1, ok: 2 }
   const list = [...report.checks].sort((a, b) => order[a.level] - order[b.level])
@@ -97,7 +104,7 @@ function Checks({ report, kind }: { report: Report; kind: 'work' | 'insight' }) 
       <button type="button" className="st-checks-head" onClick={() => setOpen(o => !o)} aria-expanded={open}>
         <ScoreRing score={report.score} />
         <span>
-          <strong>{kind === 'insight' ? 'جاهزية المقال لقوقل' : 'جاهزية الدراسة للنشر'}</strong>
+          <strong>{kind === 'insight' ? 'جاهزية المقال لقوقل' : kind === 'page' ? 'جاهزية الصفحة' : 'جاهزية الدراسة للنشر'}</strong>
           <small>{report.errors.length ? `${report.errors.length.toLocaleString('ar-SA')} يمنع النشر · ` : ''}{warn ? `${warn.toLocaleString('ar-SA')} تحسين مقترح` : 'ممتازة — جاهزة'}</small>
         </span>
         <Icon name="chevronDown" size={16} style={{ transform: open ? 'rotate(180deg)' : undefined, marginInlineStart: 'auto' }} />
@@ -175,11 +182,13 @@ function PublishSheet({ title, changes, report, onClose, onPublish, onSchedule, 
   )
 }
 
-function Ceremony({ path, kind, title, firstTime, onClose }: { path: string; kind: 'work' | 'insight'; title: string; firstTime: boolean; onClose: () => void }) {
+function Ceremony({ path, kind, title, firstTime, onClose }: { path: string; kind: DocKind; title: string; firstTime: boolean; onClose: () => void }) {
   const toast = useToast()
   const url = `${typeof window !== 'undefined' ? window.location.origin : ''}${path}`
   const [stamp] = useState(() => Date.now())
-  const places = kind === 'work'
+  const places = kind === 'page'
+    ? ['صفحة قسم الإنتاج', 'الباقات والأسعار', 'استمارة الباقة المخصصة', 'خريطة الموقع لقوقل', 'بطاقة المشاركة في واتساب وإكس']
+    : kind === 'work'
     ? ['صفحة «أعمالنا» وفلاترها', 'الصفحة الرئيسية حسب ترتيبك', 'بحث الموقع ⌘K', 'خريطة الموقع لقوقل', 'بطاقة المشاركة في واتساب وإكس']
     : ['صفحة «المقالات»', 'بحث الموقع ⌘K', 'خريطة الموقع لقوقل', 'الأسئلة الشائعة لنتائج قوقل', 'بطاقة المشاركة في واتساب وإكس']
   useEffect(() => {
@@ -241,8 +250,10 @@ export function Editor({ initial, staff, topics }: { initial: EditorView; staff:
   const inflight = useRef<Promise<void> | null>(null)
   const again = useRef(false)
   const ping = useRef<(path: string) => void>(() => {})
+  const scrollTo = useRef<(id: string) => void>(() => {})
 
-  const report = useMemo(() => (kind === 'work' ? checkWork(draft as WorkData, bySrc) : checkInsight(draft as InsightData, bySrc)), [draft, kind, bySrc])
+  const report = useMemo(() => checkDoc(kind, draft, bySrc), [draft, kind, bySrc])
+  const back = kind === 'work' ? '/portal/studio/work' : kind === 'insight' ? '/portal/studio/insights' : '/portal/studio'
   const path = docPath(kind, draft.slug || doc.slug)
 
   const flush = useCallback(async (): Promise<void> => {
@@ -327,7 +338,7 @@ export function Editor({ initial, staff, topics }: { initial: EditorView; staff:
     <div className="st-editor" data-preview={showPreview}>
       {confirmNode}
       <header className="st-ed-bar">
-        <Link href={kind === 'work' ? '/portal/studio/work' : '/portal/studio/insights'} className="pt-btn pt-btn-ghost pt-btn-icon" aria-label="رجوع"><Icon name="chevronRight" /></Link>
+        <Link href={back} className="pt-btn pt-btn-ghost pt-btn-icon" aria-label="رجوع"><Icon name="chevronRight" /></Link>
         <div className="st-ed-title">
           <strong dir="auto">{title}</strong>
           <span className="st-ed-meta">
@@ -359,13 +370,13 @@ export function Editor({ initial, staff, topics }: { initial: EditorView; staff:
               <div className="st-menu" onClick={() => setMenu(false)}>
                 <a href={`/api/studio/preview?id=${doc.id}`} target="_blank" rel="noreferrer"><Icon name="eye" size={16} /> معاينة في تبويب جديد</a>
                 {isLive && <a href={docPath(kind, doc.slug)} target="_blank" rel="noreferrer"><Icon name="globe" size={16} /> فتح النسخة المنشورة</a>}
-                <button type="button" onClick={() => void act('duplicate')}><Icon name="copy" size={16} /> إنشاء نسخة</button>
+                {kind !== 'page' && <button type="button" onClick={() => void act('duplicate')}><Icon name="copy" size={16} /> إنشاء نسخة</button>}
                 {doc.live && view.status !== 'live' && <button type="button" onClick={async () => { if (await confirm('التراجع عن كل التعديلات غير المنشورة والرجوع للنسخة المنشورة؟ (تُحفظ نسختك الحالية في السجل)')) void act('discard') }}><Icon name="replay" size={16} /> التراجع عن التعديلات</button>}
                 {staff && isLive && <button type="button" onClick={async () => { if (await confirm('سحبها من الموقع؟ ستختفي للزوار فوراً، ويمكنك إعادتها لاحقاً.')) void act('unpublish') }}><Icon name="eyeOff" size={16} /> سحب من الموقع</button>}
                 {staff && doc.hidden && <button type="button" onClick={() => void act('unhide')}><Icon name="eye" size={16} /> إعادة إظهارها</button>}
-                {staff && <button type="button" className="st-menu-danger" onClick={async () => {
+                {staff && kind !== 'page' && <button type="button" className="st-menu-danger" onClick={async () => {
                   if (!(await confirm(doc.live ? 'حذف هذه الصفحة نهائياً من الموقع ومن النظام؟ سيصبح رابطها غير موجود.' : 'حذف هذه المسودة نهائياً؟'))) return
-                  try { await sapi(`/docs/${doc.id}`, { method: 'DELETE' }); router.push(kind === 'work' ? '/portal/studio/work' : '/portal/studio/insights') } catch (e) { toast((e as Error).message, 'error') }
+                  try { await sapi(`/docs/${doc.id}`, { method: 'DELETE' }); router.push(back) } catch (e) { toast((e as Error).message, 'error') }
                 }}><Icon name="trash" size={16} /> حذف</button>}
               </div>
             )}
@@ -396,11 +407,13 @@ export function Editor({ initial, staff, topics }: { initial: EditorView; staff:
       <div className="st-ed-body">
         <div className="st-ed-form">
           <Checks report={report} kind={kind} />
-          {kind === 'work'
+          {kind === 'page'
+            ? <PageForm d={draft as PageData} set={set as (p: Partial<PageData>) => void} onSection={id => scrollTo.current(id)} />
+            : kind === 'work'
             ? <WorkForm d={draft as WorkData} set={set as (p: Partial<WorkData>) => void} liveSlug={doc.live?.slug} />
             : <InsightForm d={draft as InsightData} set={set as (p: Partial<InsightData>) => void} topics={topics} liveSlug={doc.live?.slug} />}
         </div>
-        {showPreview && <LivePreview docId={doc.id} path={path} device={device} pingRef={ping} />}
+        {showPreview && <LivePreview docId={doc.id} path={path} device={device} pingRef={ping} scrollRef={scrollTo} />}
       </div>
 
       {sheet && <PublishSheet title={title} changes={view.changes} report={report} isLive={isLive} onClose={() => setSheet(false)} onPublish={publish} onSchedule={schedule} />}

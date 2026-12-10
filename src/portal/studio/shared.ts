@@ -4,11 +4,17 @@
  */
 import type { CaseStudy } from '@/lib/work'
 import type { Insight } from '@/lib/insights'
+import type { ProductionPage } from '@/lib/production'
 
-export type DocKind = 'work' | 'insight'
+/** `page` = a fixed site page (one document per page, e.g. the production department). */
+export type DocKind = 'work' | 'insight' | 'page'
 export type WorkData = Omit<CaseStudy, 'nextSlug' | 'focal' | 'alts'>
 export type InsightData = Insight
-export type DocData = WorkData | InsightData
+export type PageData = ProductionPage
+export type DocData = WorkData | InsightData | PageData
+
+export const PAGE_TITLES: Record<string, string> = { production: 'صفحة قسم الإنتاج' }
+export const PAGE_PATHS: Record<string, string> = { production: '/services/production' }
 
 export interface Scheduled { at: string; data: DocData; by: string }
 
@@ -75,10 +81,12 @@ export function docStatus(d: Pick<SiteDoc, 'draft' | 'live' | 'scheduled' | 'hid
 }
 
 export function docTitle(kind: DocKind, data: DocData): string {
+  if (kind === 'page') return PAGE_TITLES[data.slug] ?? 'صفحة'
   return kind === 'work' ? (data as WorkData).client || 'دراسة حالة بلا اسم' : (data as InsightData).title || 'مقال بلا عنوان'
 }
 
 export function docPath(kind: DocKind, slug: string): string {
+  if (kind === 'page') return PAGE_PATHS[slug] ?? `/${slug}`
   return kind === 'work' ? `/work/${slug}` : `/insights/${slug}`
 }
 
@@ -122,6 +130,11 @@ export const FIELD_LABELS: Record<DocKind, Record<string, string>> = {
   insight: {
     slug: 'الرابط', title: 'العنوان', excerpt: 'الوصف المختصر', topic: 'الموضوع', date: 'تاريخ النشر', readingTime: 'مدة القراءة',
     wordCount: 'عدد الكلمات', keywords: 'الكلمات المفتاحية', faqs: 'الأسئلة الشائعة', body: 'نص المقال', updatedAt: 'آخر تحديث',
+  },
+  page: {
+    hero: 'الواجهة', showreel: 'الشو ريل', wall: 'فيديوهات الواجهة', services: 'الخدمات', identity: 'بطاقة الهوية البصرية',
+    journey: 'رحلة الإنتاج', reels: 'من إنتاجنا', quality: 'الجودة والمعايير', packages: 'الباقات والأسعار', works: 'أعمال القسم',
+    faqs: 'الأسئلة الشائعة', cta: 'الدعوة الختامية', contact: 'بيانات التواصل', form: 'استمارة الباقة المخصصة', seo: 'بيانات قوقل',
   },
 }
 
@@ -188,6 +201,16 @@ export const fmtDuration = (s?: number) => {
 
 /** Every media src a document points at, labelled with where it is used. */
 export function mediaRefs(kind: DocKind, data: DocData): { src: string; where: string }[] {
+  if (kind === 'page') {
+    const p = data as PageData
+    const out: { src: string; where: string }[] = []
+    const vid = (v: { video: string; poster: string } | undefined, where: string) => { if (v) out.push({ src: v.video, where }, { src: v.poster, where: `غلاف ${where}` }) }
+    vid(p.showreel, 'الشو ريل')
+    p.wall?.forEach(v => vid(v, 'فيديو الواجهة'))
+    p.reels?.items.forEach(v => vid(v, 'من إنتاجنا'))
+    p.works?.items.forEach(w => { if (w.image) out.push({ src: w.image, where: 'أعمال القسم' }) })
+    return out
+  }
   if (kind === 'insight') {
     return [...(data as InsightData).body.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)].map(m => ({ src: m[1], where: 'داخل المقال' }))
   }

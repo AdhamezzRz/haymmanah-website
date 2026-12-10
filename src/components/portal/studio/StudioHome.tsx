@@ -24,6 +24,7 @@ interface Props {
   issues: { key: string; level: 'error' | 'warn'; text: string; href: string; count?: number }[]
   productions: { id: string; title: string; status: string; shootDate: string | null; type: string }[]
   activity: Activity[]
+  inquiries: { total: number; fresh: number; late: number }
 }
 
 function Countdown({ at }: { at: string }) {
@@ -83,8 +84,9 @@ function MiniSite({ docs }: { docs: DocSummary[] }) {
   )
 }
 
-export function StudioHome({ user, docs, media, issues, productions, activity }: Props) {
+export function StudioHome({ user, docs, media, issues, productions, activity, inquiries }: Props) {
   const [creating, setCreating] = useState<DocKind | null>(null)
+  const pages = docs.filter(d => d.kind === 'page')
   const live = docs.filter(d => d.livePath)
   const queue = docs.filter(d => d.scheduledAt).sort((a, b) => a.scheduledAt!.localeCompare(b.scheduledAt!))
   const review = docs.filter(d => d.status === 'review')
@@ -120,6 +122,32 @@ export function StudioHome({ user, docs, media, issues, productions, activity }:
       </section>
 
       <MiniSite docs={docs} />
+
+      {pages.length > 0 && (
+        <section className="pt-card st-pages">
+          <div className="pt-card-head">
+            <h2 className="pt-card-title"><Icon name="globe" size={18} /> صفحات الموقع</h2>
+            <Link href="/portal/inquiries" className="pt-btn pt-btn-sm"><Icon name="mail" size={14} /> طلبات الموقع{inquiries.fresh ? <b className="st-pill-new">{inquiries.fresh.toLocaleString('ar-SA')} جديد</b> : null}</Link>
+          </div>
+          <ul className="st-page-list">
+            {pages.map(d => (
+              <li key={d.id}>
+                <Link href={`/portal/studio/edit/${d.id}`} className="st-page-row">
+                  <span className="st-page-ico"><Icon name="camera" size={20} /></span>
+                  <span className="st-page-main">
+                    <strong>{d.title}</strong>
+                    <span className="pt-dim" dir="ltr">himna.sa/services/production</span>
+                  </span>
+                  <StatusChip status={d.status} small />
+                  <ScoreRing score={d.score} size={34} />
+                  <span className="pt-btn pt-btn-sm">تحرير <Icon name="chevronLeft" size={14} /></span>
+                </Link>
+                <p className="st-page-sub">الواجهة، الخدمات، رحلة الإنتاج، الباقات والأسعار، الأعمال، الأسئلة الشائعة، وخيارات استمارة الباقة المخصصة.{inquiries.total ? ` وصلت منها ${inquiries.total.toLocaleString('ar-SA')} طلبات حتى الآن${inquiries.late ? ` — ${inquiries.late.toLocaleString('ar-SA')} عرض مكتوب متأخر` : ''}.` : ''}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="st-home-cols">
         <section className="pt-card">

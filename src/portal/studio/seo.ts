@@ -4,7 +4,7 @@
  * errors stop a publish). Each check says what to do about it in plain Arabic.
  */
 import { articleStats } from '@/lib/article'
-import type { InsightData, MediaItem, WorkData } from './shared'
+import type { InsightData, MediaItem, WorkData, PageData, DocKind, DocData } from './shared'
 import { SLUG_RE } from './shared'
 
 export type Level = 'ok' | 'warn' | 'error'
@@ -112,4 +112,46 @@ export function checkWork(d: WorkData, media?: Map<string, MediaItem>): Report {
     d.logo ? { key: 'logo', label: 'الشعار يظهر في شريط العملاء', level: 'ok', field: 'logo' } : { key: 'logo', label: 'بدون شعار', level: 'warn', hint: 'الشعار يضيف العميل لشريط «يثقون بنا».', field: 'logo' },
   ]
   return report(checks)
+}
+
+/** Production department page: what's missing, and the people-in-footage policy. */
+export function checkPage(d: PageData, media?: Map<string, MediaItem>): Report {
+  const peopleOnWall = (d.wall ?? []).filter(v => media?.get(v.video)?.people)
+  const unanswered = (d.faqs ?? []).filter(f => f.q.trim() && !f.a.trim())
+  const priced = (d.packages?.items ?? []).filter(p => !p.custom)
+  const badPrice = priced.filter(p => !p.priceFrom && !p.priceText)
+  const emptyServices = (d.services?.items ?? []).filter(x => !x.title.trim() || !x.text.trim())
+  const noResults = (d.works?.items ?? []).filter(w => !w.result)
+  const checks: Check[] = [
+    d.hero?.title?.trim() && d.hero?.lead?.trim() ? { key: 'hero', label: 'الواجهة مكتملة', level: 'ok', field: 'hero' }
+      : { key: 'hero', label: 'عنوان الواجهة أو جملة الفائدة فارغة', level: 'error', hint: 'أول ما يقرأه الزائر — لا تُنشر الصفحة بدونه.', field: 'hero' },
+    peopleOnWall.length
+      ? { key: 'people', label: 'فيديو يظهر فيه أشخاص ضمن فيديوهات الواجهة الصامتة', level: 'error', hint: 'سياستنا: من يظهر وجهه يُعرض بزر تشغيل مع الصوت فقط — انقله إلى «من إنتاجنا».', field: 'wall' }
+      : { key: 'people', label: 'سياسة الظهور في الفيديو محترمة', level: 'ok', field: 'wall' },
+    d.showreel ? { key: 'reel', label: 'الشو ريل مضاف', level: 'ok', field: 'showreel' }
+      : { key: 'reel', label: 'لا يوجد شو ريل للقسم', level: 'warn', hint: 'إلى أن يُرفع، تعرض الواجهة لقطات صامتة من أعمالنا.', field: 'showreel' },
+    emptyServices.length ? { key: 'services', label: `${emptyServices.length} خدمة بلا عنوان أو وصف`, level: 'warn', field: 'services' }
+      : { key: 'services', label: `${d.services?.items.length ?? 0} خدمات موصوفة`, level: 'ok', field: 'services' },
+    badPrice.length ? { key: 'price', label: `باقة بلا سعر: ${badPrice.map(p => p.name).join('، ')}`, level: 'error', hint: 'اكتب السعر أو نصاً مثل «حسب الاستشارة».', field: 'packages' }
+      : { key: 'price', label: 'كل الباقات مسعّرة', level: 'ok', field: 'packages' },
+    (d.reels?.items.length ?? 0) >= 3 ? { key: 'reels', label: `${d.reels.items.length} مقاطع في «من إنتاجنا»`, level: 'ok', field: 'reels' }
+      : { key: 'reels', label: 'أضف ٣ مقاطع على الأقل في «من إنتاجنا»', level: 'warn', field: 'reels' },
+    unanswered.length ? { key: 'faq', label: `${unanswered.length} سؤال بلا إجابة — لن يظهر`, level: 'warn', hint: unanswered.map(f => f.q).join(' · '), field: 'faqs' }
+      : { key: 'faq', label: 'كل الأسئلة مجابة', level: 'ok', field: 'faqs' },
+    noResults.length ? { key: 'results', label: `${noResults.length} عمل بلا نتيجة موثّقة`, level: 'warn', hint: 'اكتب النتيجة فقط إن قدّمها العميل فعلاً — وإلا تبقى البطاقة بدونها.', field: 'works' }
+      : { key: 'results', label: 'نتائج الأعمال موثّقة', level: 'ok', field: 'works' },
+    d.quality?.equipment?.trim() ? { key: 'gear', label: 'المعدات موضّحة', level: 'ok', field: 'quality' }
+      : { key: 'gear', label: 'قائمة المعدات فارغة', level: 'warn', hint: 'الكاميرات والإضاءة والصوت — تطمئن العميل الجاد.', field: 'quality' },
+    /^\d{9,15}$/.test(d.contact?.whatsapp ?? '') ? { key: 'wa', label: 'رقم واتساب القسم', level: 'ok', field: 'contact' }
+      : { key: 'wa', label: 'رقم واتساب القسم غير صالح', level: 'error', hint: 'بالصيغة الدولية بدون + مثل 9665XXXXXXXX', field: 'contact' },
+    range(d.seo?.title?.length ?? 0, 25, 65) ? { key: 'seo-t', label: 'عنوان قوقل مناسب', level: 'ok', field: 'seo' }
+      : { key: 'seo-t', label: 'عنوان قوقل بين ٢٥ و٦٥ حرفاً', level: 'warn', field: 'seo' },
+    range(d.seo?.description?.length ?? 0, 70, 165) ? { key: 'seo-d', label: 'وصف قوقل مناسب', level: 'ok', field: 'seo' }
+      : { key: 'seo-d', label: 'وصف قوقل بين ٧٠ و١٦٥ حرفاً', level: 'warn', field: 'seo' },
+  ]
+  return report(checks)
+}
+
+export function checkDoc(kind: DocKind, d: DocData, media?: Map<string, MediaItem>): Report {
+  return kind === 'work' ? checkWork(d as WorkData, media) : kind === 'page' ? checkPage(d as PageData, media) : checkInsight(d as InsightData, media)
 }

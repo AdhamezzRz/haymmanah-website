@@ -18,8 +18,12 @@ export function DraftBridge() {
     setFramed(window.self !== window.top)
     const onMsg = (e: MessageEvent) => {
       if (e.origin !== window.location.origin) return
-      const d = e.data as { type?: string; path?: string } | null
+      const d = e.data as { type?: string; path?: string; id?: string } | null
       if (d?.type === 'hm-studio-refresh') router.refresh()
+      if (d?.type === 'hm-studio-scroll' && d.id && /^[\w-]+$/.test(d.id)) {
+        const el = document.getElementById(d.id)
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' })
+      }
       if (d?.type === 'hm-studio-goto' && d.path && d.path !== window.location.pathname) router.replace(d.path, { scroll: false })
     }
     window.addEventListener('message', onMsg)

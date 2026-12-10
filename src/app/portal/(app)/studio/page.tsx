@@ -14,7 +14,7 @@ export default async function StudioPage() {
   const user = await getCurrentUser()
   if (!user) redirect('/portal/login')
   await ensureSeeded()
-  const [docs, media, usage, productions, activity] = await Promise.all([listDocs(), listMedia(), mediaUsage(), store.list('productions'), recentActivity(200)])
+  const [docs, media, usage, productions, activity, inq] = await Promise.all([listDocs(), listMedia(), mediaUsage(), store.list('productions'), recentActivity(200), store.list('inquiries')])
   const bySrc = new Map(media.map(m => [m.src, m]))
   const rows = docs.map(d => summarize(d, bySrc))
 
@@ -36,6 +36,12 @@ export default async function StudioPage() {
   if (thin.length) issues.push({ key: 'thin', level: 'warn', text: 'دراسات حالة منشورة ينقصها محتوى (صور، قصة، فيديو)', href: '/portal/studio/work', count: thin.length })
   const stale = rows.filter(r => (r.status === 'draft' || r.status === 'changes') && Date.now() - Date.parse(r.editedAt) > 14 * 864e5)
   if (stale.length) issues.push({ key: 'stale', level: 'warn', text: 'مسودات لم يلمسها أحد منذ أسبوعين', href: '/portal/studio/work', count: stale.length })
+  for (const d of docs) {
+    if (d.kind !== 'page' || !d.live || d.hidden) continue
+    const wall = (d.live as { wall?: { video: string }[] }).wall ?? []
+    if (wall.some(v => bySrc.get(v.video)?.people)) issues.push({ key: `page-people-${d.id}`, level: 'error', text: 'صفحة الإنتاج: لقطة فيها أشخاص تعمل تلقائياً في الواجهة', href: `/portal/studio/edit/${d.id}` })
+  }
+  const lateProposals = inq.filter(q => q.status === 'consultation' && q.proposalDue && Date.parse(String(q.proposalDue)) < Date.now()).length
   const unusedUploads = media.filter(m => m.source === 'upload' && !usage.has(m.src) && Date.now() - Date.parse(m.createdAt) > 30 * 864e5).length
   if (unusedUploads) issues.push({ key: 'unused', level: 'warn', text: 'ملفات مرفوعة منذ شهر ولم تُستخدم في أي صفحة', href: '/portal/studio/media', count: unusedUploads })
 
@@ -50,6 +56,7 @@ export default async function StudioPage() {
       issues={issues}
       productions={prod}
       activity={feed}
+      inquiries={{ total: inq.length, fresh: inq.filter(q => q.status === 'new').length, late: lateProposals }}
     />
   )
 }

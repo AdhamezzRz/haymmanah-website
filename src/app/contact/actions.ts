@@ -5,7 +5,20 @@ export interface ContactFormState {
   message?: string
 }
 
+import { store, logActivity } from '@/portal/store'
+
 const DESTINATION_EMAIL = 'haymannah@gmail.com'
+
+/** Every lead also lands in the portal's «طلبات الموقع», so none is lost if email isn't configured. */
+async function saveLead(rec: Record<string, unknown>, summary: string): Promise<boolean> {
+  try {
+    const r = await store.insert('inquiries', { status: 'new', ...rec })
+    await logActivity({ userId: 'site', userName: 'الموقع', module: 'inquiries', recordId: r.id, recordTitle: String(rec.name ?? ''), action: 'create', summary })
+    return true
+  } catch {
+    return false
+  }
+}
 
 const budgetLabels: Record<string, string> = {
   'under-5k': 'أقل من ٥,٠٠٠ ريال / شهرياً',
@@ -100,10 +113,16 @@ export async function submitContact(
     </div>
   `
 
-  try {
-    const ok = await sendEmail(`استشارة جديدة من ${name}${company ? ` — ${company}` : ''}`, html)
-    if (!ok) throw new Error('Resend error')
-  } catch {
+  const saved = await saveLead({
+    name, company, email, phone, source: 'contact',
+    contactMethod: contactMethodLabels[contactMethod] ?? '',
+    services, budget: budgetLabels[budget] ?? '', startWhen: timelineLabels[timeline] ?? '',
+    details: message.slice(0, 4000), notes: sourceLabels[source] ? `سمع عنّا من: ${sourceLabels[source]}` : '', page: '/contact',
+  }, 'استشارة من صفحة تواصل معنا')
+
+  let mailed = false
+  try { mailed = await sendEmail(`استشارة جديدة من ${name}${company ? ` — ${company}` : ''}`, html) } catch { mailed = false }
+  if (!saved && !mailed) {
     return { status: 'error', message: 'حدث خطأ أثناء إرسال الرسالة. يرجى المحاولة مجدداً.' }
   }
 
@@ -145,10 +164,10 @@ export async function submitCallbackRequest(
     </div>
   `
 
-  try {
-    const ok = await sendEmail(`طلب اتصال سريع — ${name}`, html)
-    if (!ok) throw new Error('Resend error')
-  } catch {
+  const saved = await saveLead({ name, phone, source: 'callback', contactMethod: 'مكالمة', contactTime: timeLabels[time] || 'أي وقت', page: '/contact' }, 'طلب اتصال سريع')
+  let mailed = false
+  try { mailed = await sendEmail(`طلب اتصال سريع — ${name}`, html) } catch { mailed = false }
+  if (!saved && !mailed) {
     return { status: 'error', message: 'حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مجدداً.' }
   }
 

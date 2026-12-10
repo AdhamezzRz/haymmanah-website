@@ -15,6 +15,7 @@
 import { store } from '../store'
 import { work as seedWork, type CaseStudy } from '@/lib/work'
 import { insights as seedInsights } from '@/lib/insights'
+import { productionSeed } from '@/lib/production'
 import type { DocData, DocKind, InsightData, SiteDoc, WorkData, Scheduled } from './shared'
 import { stableJson, sameContent } from './shared'
 
@@ -68,6 +69,7 @@ export function ensureSeeded(): Promise<void> {
     }
     for (const [i, c] of seedWork.entries()) await add('work', c.slug, stripWork(c), i)
     for (const [i, ins] of seedInsights.entries()) await add('insight', ins.slug, JSON.parse(JSON.stringify(ins)) as InsightData, i)
+    await add('page', 'production', JSON.parse(JSON.stringify(productionSeed)) as DocData, 0)
     if (added.length) await store.upsert(META, 'meta', { seeded: [...seeded, ...added] })
   })().finally(() => { seeding = null })
   return seeding

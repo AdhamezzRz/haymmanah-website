@@ -179,10 +179,29 @@ let indexing: Promise<void> | null = null
  * so the library shows everything in one place. Dimensions and colours are
  * filled in later by the browser the first time each item is displayed.
  */
+/**
+ * Clips that were placed in muted autoplay slots but show identifiable people
+ * (checked frame by frame on 2026-12-10). Placement alone can't tell us that.
+ */
+const KNOWN_PEOPLE = new Set([
+  '/work/samara-clinic/video/reel.mp4',
+  '/work/strong-shield/video/reel.mp4',
+  '/work/symphony-clinic/video/reel.mp4',
+])
+
+async function applyPeopleCorrections() {
+  const fix = await store.get('_site', 'media-people-fix-1')
+  if (fix?.done) return
+  for (const m of (await store.list(MEDIA)) as unknown as (MediaItem & { id: string })[]) {
+    if (KNOWN_PEOPLE.has(m.src) && m.people !== true) await store.update(MEDIA, m.id, { people: true })
+  }
+  await store.upsert('_site', 'media-people-fix-1', { done: true })
+}
+
 function indexSiteMedia(): Promise<void> {
   indexing ??= (async () => {
     const flag = await store.get('_site', 'media-index')
-    if (flag?.done) return
+    if (flag?.done) return applyPeopleCorrections()
     const pub = path.join(process.cwd(), 'public')
     const known = new Set(((await store.list(MEDIA)) as unknown as MediaItem[]).map(m => m.src))
     const docs = await listDocs('work')
@@ -219,12 +238,13 @@ function indexSiteMedia(): Promise<void> {
       await store.insert(MEDIA, {
         kind, src, name: parts.slice(2).join('/') || parts.at(-1), mime, bytes: st.size,
         poster: kind === 'video' && posterPath ? '/' + path.relative(pub, posterPath).split(path.sep).join('/') : undefined,
-        people: kind === 'video' ? people.has(src) || (!muted.has(src) && undefined) : undefined,
+        people: kind === 'video' ? people.has(src) || KNOWN_PEOPLE.has(src) || (!muted.has(src) && undefined) : undefined,
         tags: [parts[1] === 'logos' ? 'شعارات' : parts[2]].filter(Boolean),
         source: 'site',
       })
     }
     await store.upsert('_site', 'media-index', { done: true })
+    await applyPeopleCorrections()
   })().finally(() => { indexing = null })
   return indexing
 }

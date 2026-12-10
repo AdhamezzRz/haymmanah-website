@@ -53,7 +53,7 @@ export async function dismissAlerts(userId: string, keys: string[]) {
 
 export async function computeAlerts(user: PortalUser, opts: { includeDismissed?: boolean } = {}): Promise<Alert[]> {
   const staff = user.role === 'admin' || user.role === 'manager'
-  const [team, tasks, deals, clients, invoices, content, productions, siteDocs, dismissed] = await Promise.all([
+  const [team, tasks, deals, clients, invoices, content, productions, siteDocs, inquiries, dismissed] = await Promise.all([
     user.role === 'admin' ? store.list('team') : Promise.resolve([] as BaseRecord[]),
     store.list('tasks'),
     staff ? store.list('deals') : Promise.resolve([] as BaseRecord[]),
@@ -62,6 +62,7 @@ export async function computeAlerts(user: PortalUser, opts: { includeDismissed?:
     store.list('content'),
     store.list('productions'),
     staff ? store.list('site_docs') : Promise.resolve([] as BaseRecord[]),
+    staff ? store.list('inquiries') : Promise.resolve([] as BaseRecord[]),
     dismissedKeys(user.id),
   ])
 
@@ -175,6 +176,20 @@ export async function computeAlerts(user: PortalUser, opts: { includeDismissed?:
     const draft = d.draft as { client?: string; title?: string } | undefined
     const name = String(draft?.client ?? draft?.title ?? '')
     push({ key: `site-review:${d.id}:${rr.at}`, severity: 'warning', icon: 'globe', title: `بانتظار اعتمادك للموقع: ${name}`, body: `أرسلها ${rr.by ?? 'أحد الفريق'} — راجع المعاينة ثم انشر.`, href: `/portal/studio/edit/${d.id}`, at: rr.at })
+  }
+
+  /* ── Website inquiries: new requests, and the 48h written-proposal promise ── */
+  for (const q of inquiries) {
+    const who = `${String(q.name ?? '')}${q.company ? ` — ${String(q.company)}` : ''}`
+    const href = `/portal/inquiries/${q.id}`
+    if (q.status === 'new') {
+      push({ key: `inquiry-new:${q.id}`, severity: 'warning', icon: 'mail', title: `طلب جديد من الموقع: ${who}`, body: `${q.package ? `باقة ${String(q.package)} · ` : ''}${q.budget ? `الميزانية ${String(q.budget)} · ` : ''}تواصل معه بالطريقة التي فضّلها.`, href, at: String(q.createdAt) })
+    }
+    if (q.status === 'consultation' && q.proposalDue) {
+      const left = Date.parse(String(q.proposalDue)) - Date.now()
+      if (left < 0) push({ key: `inquiry-late:${q.id}`, severity: 'critical', icon: 'clock', title: `تأخر العرض المكتوب: ${who}`, body: 'وعدنا العميل بعرض خلال ٤٨ ساعة من الاستشارة وانتهت المهلة.', href, at: String(q.proposalDue) })
+      else if (left < 12 * 3600e3) push({ key: `inquiry-due:${q.id}`, severity: 'warning', icon: 'clock', title: `العرض المكتوب مستحق قريباً: ${who}`, body: `تبقّى ${Math.max(1, Math.round(left / 3600e3)).toLocaleString('ar-SA')} ساعة على مهلة الـ٤٨ ساعة.`, href, at: String(q.proposalDue) })
+    }
   }
 
   const visible = opts.includeDismissed ? out : out.filter(a => !dismissed[a.key])

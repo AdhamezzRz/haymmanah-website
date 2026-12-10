@@ -80,7 +80,7 @@ function Gallery({ srcs, onChange, bySrc }: { srcs: string[]; onChange: (v: stri
 
 type Video = { video: string; poster: string }
 
-function VideoSlot({ label, hint, value, onChange, muted, bySrc }: { label: string; hint: string; value?: Video; onChange: (v?: Video) => void; muted: boolean; bySrc: Map<string, LibItem> }) {
+export function VideoSlot({ label, hint, value, onChange, muted, bySrc }: { label: string; hint: string; value?: Video; onChange: (v?: Video) => void; muted: boolean; bySrc: Map<string, LibItem> }) {
   const [picking, setPicking] = useState(false)
   const m = value ? bySrc.get(value.video) : undefined
   const conflict = muted && m?.people
