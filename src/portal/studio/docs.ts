@@ -16,7 +16,7 @@ import { store } from '../store'
 import { work as seedWork, type CaseStudy } from '@/lib/work'
 import { insights as seedInsights } from '@/lib/insights'
 import { productionSeed } from '@/lib/production'
-import type { DocData, DocKind, InsightData, SiteDoc, WorkData, Scheduled } from './shared'
+import type { DocData, DocKind, InsightData, PageData, SiteDoc, WorkData, Scheduled } from './shared'
 import { stableJson, sameContent } from './shared'
 
 export const DOCS = 'site_docs'
@@ -71,8 +71,25 @@ export function ensureSeeded(): Promise<void> {
     for (const [i, ins] of seedInsights.entries()) await add('insight', ins.slug, JSON.parse(JSON.stringify(ins)) as InsightData, i)
     await add('page', 'production', JSON.parse(JSON.stringify(productionSeed)) as DocData, 0)
     if (added.length) await store.upsert(META, 'meta', { seeded: [...seeded, ...added] })
+    await migratePortfolio()
   })().finally(() => { seeding = null })
   return seeding
+}
+
+/**
+ * The production page gained a portfolio section (2026-12-28). A page saved
+ * before that has none — give its draft and live version the seed's, once.
+ */
+async function migratePortfolio() {
+  const flag = await store.get('_site', 'page-portfolio-1')
+  if (flag?.done) return
+  const docs = (await store.list(DOCS)) as unknown as SiteDoc[]
+  const page = docs.find(d => d.kind === 'page' && d.slug === 'production')
+  if (page) {
+    const fill = (x: DocData | null | undefined) => (x && !(x as PageData).portfolio ? { ...x, portfolio: JSON.parse(JSON.stringify(productionSeed.portfolio)) } : x)
+    await store.update(DOCS, page.id, { draft: fill(page.draft), live: fill(page.live) } as unknown as Record<string, unknown>)
+  }
+  await store.upsert('_site', 'page-portfolio-1', { done: true })
 }
 
 /** Promote a due schedule. Returns the doc as it should be seen now. */

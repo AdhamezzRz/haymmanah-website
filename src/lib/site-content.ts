@@ -121,8 +121,10 @@ export async function getProductionPage(): Promise<ProductionPage | null> {
   try {
     const doc = ((await store.list(DOCS)) as unknown as SiteDoc[]).map(materialize).find(d => d.kind === 'page' && d.slug === 'production')
     if (!doc) return productionSeed
-    if (preview) return doc.draft as ProductionPage
-    return doc.live && !doc.hidden ? (doc.live as ProductionPage) : null
+    // Pages saved before a section existed get the seed's version of it.
+    const withDefaults = (p: ProductionPage): ProductionPage => (p.portfolio ? p : { ...p, portfolio: productionSeed.portfolio })
+    if (preview) return withDefaults(doc.draft as ProductionPage)
+    return doc.live && !doc.hidden ? withDefaults(doc.live as ProductionPage) : null
   } catch {
     return productionSeed
   }

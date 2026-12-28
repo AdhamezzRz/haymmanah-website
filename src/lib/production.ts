@@ -59,6 +59,20 @@ export interface ProdWork {
   image?: string
 }
 
+/** One finished piece in the department's portfolio (always click-to-play, with sound). */
+export interface ProdPortfolioItem extends ProdVideo {
+  title: string
+  /** Shown only when we know it — never guessed. */
+  client?: string
+  workSlug?: string
+}
+
+export interface ProdCategory {
+  id: string
+  label: string
+  items: ProdPortfolioItem[]
+}
+
 export interface ProductionPage {
   slug: 'production'
   hero: { eyebrow: string; title: string; highlight: string; lead: string; ctaPrimary: string; ctaSecondary: string }
@@ -70,6 +84,8 @@ export interface ProductionPage {
   identity: { show: boolean; badge: string; title: string; text: string; linkLabel: string; href: string }
   journey: { title: string; lead: string; phases: ProdPhase[] }
   reels: { title: string; lead: string; items: ProdReel[] }
+  /** «أعمال قسم التصوير» — the full portfolio, filterable by category. Empty categories are hidden. */
+  portfolio: { title: string; lead: string; categories: ProdCategory[] }
   quality: { title: string; stages: string[]; checks: string[]; equipment: string }
   packages: { title: string; lead: string; items: ProdPackage[]; notes: string[] }
   works: { title: string; items: ProdWork[] }
@@ -200,6 +216,68 @@ export const productionSeed: ProductionPage = {
       { video: '/work/riyadh-hospital/video-spotlight/reel.mp4', poster: '/work/riyadh-hospital/video-spotlight/poster.jpg', client: 'مستشفى الرياض', sector: 'مستشفيات', workSlug: 'riyadh-hospital' },
       { video: '/work/roza-restaurant/video-2/reel.mp4', poster: '/work/roza-restaurant/video-2/poster.jpg', client: 'مطعم حديقة روزا', sector: 'مطاعم', workSlug: 'roza-restaurant' },
       { video: '/work/asala-al-khaleej/video-2/reel.mp4', poster: '/work/asala-al-khaleej/video-2/poster.jpg', client: 'أصالة الخليج', sector: 'سيارات', workSlug: 'asala-al-khaleej' },
+    ],
+  },
+  portfolio: {
+    title: 'أعمال قسم التصوير',
+    lead: 'أعمال صوّرها وأنتجها فريقنا لعملاء في مجالات مختلفة — اختر المجال واضغط على أي عمل لمشاهدته بالصوت.',
+    categories: [
+      { id: 'food', label: 'مطاعم ومقاهي', items: [
+        { video: '/portfolio/food/thalon-1/reel.mp4', poster: '/portfolio/food/thalon-1/poster.jpg', title: 'ريل حلويات بلقطات قريبة', client: 'ثالون كافيه' },
+        { video: '/portfolio/food/thalon-3/reel.mp4', poster: '/portfolio/food/thalon-3/poster.jpg', title: 'تحضير القهوة المختصة', client: 'ثالون كافيه' },
+        { video: '/portfolio/food/marasim/reel.mp4', poster: '/portfolio/food/marasim/poster.jpg', title: 'ريل مطبخ ومندي', client: 'مائدة المراسيم' },
+        { video: '/portfolio/food/areeq-84/reel.mp4', poster: '/portfolio/food/areeq-84/poster.jpg', title: 'محانذ على الحطب', client: 'مطابخ ومحانذ العريق' },
+        { video: '/portfolio/food/bakkar-7/reel.mp4', poster: '/portfolio/food/bakkar-7/poster.jpg', title: 'تحضير الأطباق في المطبخ', client: 'مطعم بكار' },
+      ] },
+      { id: 'cars', label: 'سيارات', items: [
+        { video: '/portfolio/cars/zeebart/reel.mp4', poster: '/portfolio/cars/zeebart/poster.jpg', title: 'فيلم قصة العلامة', client: 'زيبارت Ziebart', workSlug: 'zeebart' },
+        { video: '/portfolio/cars/skyfall-3/reel.mp4', poster: '/portfolio/cars/skyfall-3/poster.jpg', title: 'عرض اليوم الوطني لأفلام الحماية', client: 'سكايفول Skyfol' },
+        { video: '/portfolio/cars/automask/reel.mp4', poster: '/portfolio/cars/automask/poster.jpg', title: 'شرح أفلام الحماية والنانو', client: 'أوتو ماسك' },
+        { video: '/portfolio/cars/fahs-q/reel.mp4', poster: '/portfolio/cars/fahs-q/poster.jpg', title: 'إعلان خدمة فحص السيارات', client: 'فحص كيو' },
+        { video: '/portfolio/cars/camry/reel.mp4', poster: '/portfolio/cars/camry/poster.jpg', title: 'تركيب حماية لسيارة تويوتا كامري' },
+      ] },
+      { id: 'clinics', label: 'عيادات ومراكز طبية', items: [
+        { video: '/portfolio/clinics/riyadh-hospital/reel.mp4', poster: '/portfolio/clinics/riyadh-hospital/poster.jpg', title: 'فيديو تعريفي بأطباء المستشفى', client: 'مستشفى الرياض', workSlug: 'riyadh-hospital' },
+        { video: '/portfolio/clinics/cosmetic/reel.mp4', poster: '/portfolio/clinics/cosmetic/poster.jpg', title: 'ريل خدمات التجميل', client: 'سمارا كوزمتيك كلينك', workSlug: 'samara-clinic' },
+        { video: '/portfolio/clinics/symphony/reel.mp4', poster: '/portfolio/clinics/symphony/poster.jpg', title: 'جولة داخل العيادة', client: 'سيمفوني كلينيك', workSlug: 'symphony-clinic' },
+        { video: '/portfolio/clinics/baseem/reel.mp4', poster: '/portfolio/clinics/baseem/poster.jpg', title: 'مقابلة مع الطبيب', client: 'بسيم الطبي' },
+        { video: '/portfolio/clinics/dental-house/reel.mp4', poster: '/portfolio/clinics/dental-house/poster.jpg', title: 'إعلان قصصي لعيادة أسنان', client: 'Dental House' },
+      ] },
+      { id: 'realestate', label: 'عقارات ومقاولات', items: [
+        { video: '/portfolio/realestate/invest-1/reel.mp4', poster: '/portfolio/realestate/invest-1/poster.jpg', title: 'جولة داخل وحدة سكنية فاخرة', client: 'LVH INVEST', workSlug: 'lvh-invest' },
+        { video: '/portfolio/realestate/rose-town/reel.mp4', poster: '/portfolio/realestate/rose-town/poster.jpg', title: 'تجربة الإقامة في الشقق المفروشة', client: 'روز تاون للشقق المفروشة', workSlug: 'rose-town' },
+        { video: '/portfolio/realestate/alam-dhil/reel.mp4', poster: '/portfolio/realestate/alam-dhil/poster.jpg', title: 'تنفيذ السواتر في الموقع', client: 'شركة اسس عالم الظل', workSlug: 'asas-alam-aldhil' },
+      ] },
+      { id: 'events', label: 'فعاليات', items: [
+        { video: '/portfolio/events/radiance/reel.mp4', poster: '/portfolio/events/radiance/poster.jpg', title: 'حفل افتتاح العيادة', client: 'رادينس بيوتي كلينيك', workSlug: 'radiance-clinic' },
+        { video: '/portfolio/events/riaya/reel.mp4', poster: '/portfolio/events/riaya/poster.jpg', title: 'تغطية فعالية في المستشفى', client: 'مستشفى الرعاية الطبية' },
+        { video: '/portfolio/events/tala/reel.mp4', poster: '/portfolio/events/tala/poster.jpg', title: 'ديكورات وتنسيق المناسبات', client: 'تالا إيفنت', workSlug: 'tala-events' },
+        { video: '/portfolio/events/event-4/reel.mp4', poster: '/portfolio/events/event-4/poster.jpg', title: 'تغطية فعالية رسمية' },
+      ] },
+      { id: 'podcast', label: 'بودكاست', items: [
+        { video: '/portfolio/podcast/ep3/reel.mp4', poster: '/portfolio/podcast/ep3/poster.jpg', title: 'مقتطف من حلقة — نسخة عمودية للمنصات' },
+      ] },
+      { id: 'shows', label: 'برامج ويوتيوب', items: [
+      ] },
+      { id: 'docs', label: 'وثائقيات', items: [
+      ] },
+      { id: 'music', label: 'فيديو كليب', items: [
+      ] },
+      { id: 'short', label: 'أفلام قصيرة', items: [
+        { video: '/portfolio/short/peace/reel.mp4', poster: '/portfolio/short/peace/poster.jpg', title: 'السلام أصل الحياة' },
+        { video: '/portfolio/short/domestic/reel.mp4', poster: '/portfolio/short/domestic/poster.jpg', title: 'العنف الأسري — فيلم توعوي' },
+      ] },
+      { id: 'product', label: 'إعلانات منتجات وأماكن', items: [
+        { video: '/portfolio/product/gg-1/reel.mp4', poster: '/portfolio/product/gg-1/poster.jpg', title: 'إعلان مركز ترفيه — البولينغ', client: 'GG جالاكتيك جيمز', workSlug: 'gg-gaming' },
+        { video: '/portfolio/product/gg-2/reel.mp4', poster: '/portfolio/product/gg-2/poster.jpg', title: 'إعلان مركز ترفيه — الألعاب', client: 'GG جالاكتيك جيمز', workSlug: 'gg-gaming' },
+      ] },
+      { id: 'bloggers', label: 'بلوقرز', items: [
+        { video: '/portfolio/bloggers/b-1514/reel.mp4', poster: '/portfolio/bloggers/b-1514/poster.jpg', title: 'تجربة الأطباق مع مدوّنة', client: 'حملة مدونين — حديقة روزا', workSlug: 'roza-bloggers' },
+        { video: '/portfolio/bloggers/b-1742/reel.mp4', poster: '/portfolio/bloggers/b-1742/poster.jpg', title: 'جولة في المطعم والمسبح', client: 'حملة مدونين — حديقة روزا', workSlug: 'roza-bloggers' },
+        { video: '/portfolio/bloggers/b-1949/reel.mp4', poster: '/portfolio/bloggers/b-1949/poster.jpg', title: 'زيارة مسائية', client: 'حملة مدونين — حديقة روزا', workSlug: 'roza-bloggers' },
+        { video: '/portfolio/bloggers/b-2058/reel.mp4', poster: '/portfolio/bloggers/b-2058/poster.jpg', title: 'ميني ڤلوق', client: 'حملة مدونين — حديقة روزا', workSlug: 'roza-bloggers' },
+        { video: '/portfolio/bloggers/b-2947/reel.mp4', poster: '/portfolio/bloggers/b-2947/poster.jpg', title: 'جولة في البوفيه', client: 'حملة مدونين — حديقة روزا', workSlug: 'roza-bloggers' },
+      ] },
     ],
   },
   quality: {

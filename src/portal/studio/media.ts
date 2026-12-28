@@ -198,10 +198,42 @@ async function applyPeopleCorrections() {
   await store.upsert('_site', 'media-people-fix-1', { done: true })
 }
 
+/**
+ * The production department's portfolio (public/portfolio/<category>/<clip>/reel.mp4
+ * + poster.jpg, added 2026-12-28). Most of it shows people, so every clip is
+ * registered as such: it can be used click-to-play, never in a muted autoplay slot.
+ */
+async function indexPortfolio() {
+  const flag = await store.get('_site', 'media-index-portfolio-1')
+  if (flag?.done) return
+  const pub = path.join(process.cwd(), 'public')
+  const root = path.join(pub, 'portfolio')
+  const known = new Set(((await store.list(MEDIA)) as unknown as MediaItem[]).map(m => m.src))
+  let cats: import('fs').Dirent[] = []
+  try { cats = await fs.readdir(root, { withFileTypes: true }) } catch { /* none shipped */ }
+  for (const c of cats.filter(e => e.isDirectory())) {
+    for (const clip of (await fs.readdir(path.join(root, c.name), { withFileTypes: true })).filter(e => e.isDirectory())) {
+      const dir = path.join(root, c.name, clip.name)
+      const file = path.join(dir, 'reel.mp4')
+      const src = `/portfolio/${c.name}/${clip.name}/reel.mp4`
+      if (known.has(src)) continue
+      let st
+      try { st = await fs.stat(file) } catch { continue }
+      let poster: string | undefined = `/portfolio/${c.name}/${clip.name}/poster.jpg`
+      try { await fs.stat(path.join(dir, 'poster.jpg')) } catch { poster = undefined }
+      await store.insert(MEDIA, {
+        kind: 'video', src, name: `${c.name}/${clip.name}`, mime: 'video/mp4', bytes: st.size,
+        poster, people: true, tags: ['قسم التصوير', c.name], source: 'site',
+      })
+    }
+  }
+  await store.upsert('_site', 'media-index-portfolio-1', { done: true })
+}
+
 function indexSiteMedia(): Promise<void> {
   indexing ??= (async () => {
     const flag = await store.get('_site', 'media-index')
-    if (flag?.done) return applyPeopleCorrections()
+    if (flag?.done) { await applyPeopleCorrections(); return indexPortfolio() }
     const pub = path.join(process.cwd(), 'public')
     const known = new Set(((await store.list(MEDIA)) as unknown as MediaItem[]).map(m => m.src))
     const docs = await listDocs('work')
@@ -245,6 +277,7 @@ function indexSiteMedia(): Promise<void> {
     }
     await store.upsert('_site', 'media-index', { done: true })
     await applyPeopleCorrections()
+    await indexPortfolio()
   })().finally(() => { indexing = null })
   return indexing
 }

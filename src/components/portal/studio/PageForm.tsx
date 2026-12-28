@@ -10,7 +10,7 @@ import { Section, Field, AutoText, ListEditor } from './Fields'
 import { VideoSlot } from './Forms'
 import { MediaPicker } from './MediaLibrary'
 import { sapi, thumb, useMedia } from './client'
-import { PROD_ICONS, packagePrice, PRODUCTION_FORM_PATH, type ProdPackage, type ProdPhase, type ProdReel, type ProdService, type ProdWork } from '@/lib/production'
+import { PROD_ICONS, packagePrice, PRODUCTION_FORM_PATH, type ProdCategory, type ProdPackage, type ProdPhase, type ProdPortfolioItem, type ProdReel, type ProdService, type ProdWork } from '@/lib/production'
 import type { PageData } from '@/portal/studio/shared'
 import type { DocSummary } from '@/portal/studio/summary'
 
@@ -90,7 +90,7 @@ function Wall({ items, onChange }: { items: PageData['wall']; onChange: (v: Page
   )
 }
 
-function ReelVideo({ it, set }: { it: ProdReel; set: (p: Partial<ProdReel>) => void }) {
+function ReelVideo({ it, set }: { it: { video: string; poster: string }; set: (p: { video: string; poster: string }) => void }) {
   const [picking, setPicking] = useState(false)
   return (
     <>
@@ -272,6 +272,38 @@ export function PageForm({ d, set, onSection }: { d: PageData; set: Set; onSecti
                     <Field label="دراسة الحالة" hint="البطاقة تفتح صفحتها."><CaseSelect value={x.workSlug} cases={cases} onChange={slug => s({ workSlug: slug })} /></Field>
                   </div>
                 </div>
+              )} />
+          </div>
+        </Section>
+      ))}
+
+      {sec('portfolio', 'pr-portfolio', (
+        <Section id="portfolio" title="أعمال قسم التصوير" icon="film" hint={`${d.portfolio.categories.reduce((n, c) => n + c.items.length, 0).toLocaleString('ar-SA')} عمل في ${d.portfolio.categories.filter(c => c.items.length).length.toLocaleString('ar-SA')} تصنيف. كل عمل يُفتح بالصوت عند الضغط، والتصنيف الفارغ لا يظهر.`}>
+          <div className="pt-form-grid">
+            <Field label="العنوان" half><Text value={d.portfolio.title} onChange={v => set({ portfolio: { ...d.portfolio, title: v } })} /></Field>
+            <Field label="السطر التعريفي" half><Text value={d.portfolio.lead} onChange={v => set({ portfolio: { ...d.portfolio, lead: v } })} /></Field>
+          </div>
+          <div className="st-policy"><Icon name="shield" size={18} /><span>اسم العميل يُكتب فقط إن كان معروفاً وموافقاً على النشر. الأعمال هنا لا تعمل تلقائياً، فلا مانع من ظهور الأشخاص فيها.</span></div>
+          <div id="f-portfolio" data-field="portfolio">
+            <Rows<ProdCategory> items={d.portfolio.categories} onChange={categories => set({ portfolio: { ...d.portfolio, categories } })} addLabel="تصنيف"
+              title={c => `${c.label || 'تصنيف بلا اسم'} · ${c.items.length.toLocaleString('ar-SA')}`}
+              make={() => ({ id: `c${Date.now().toString(36)}`, label: '', items: [] })}
+              render={(c, sc) => (
+                <>
+                  <Field label="اسم التصنيف"><Text value={c.label} onChange={v => sc({ label: v })} placeholder="مطاعم ومقاهي" max={40} /></Field>
+                  <Rows<ProdPortfolioItem> items={c.items} onChange={items => sc({ items })} addLabel="عمل" title={x => x.title || 'عمل بلا عنوان'}
+                    make={() => ({ video: '', poster: '', title: '' })}
+                    render={(x, s) => (
+                      <div className="st-reel-row">
+                        <ReelVideo it={x} set={s} />
+                        <div className="pt-form-grid">
+                          <Field label="العنوان" half><Text value={x.title} onChange={v => s({ title: v })} placeholder="إعلان افتتاح مطعم" max={100} /></Field>
+                          <Field label="العميل (اختياري)" half><Text value={x.client ?? ''} onChange={v => s({ client: v || undefined })} max={80} /></Field>
+                          <Field label="دراسة الحالة" hint="اسم العميل يصبح رابطاً لها."><CaseSelect value={x.workSlug} cases={cases} onChange={slug => s({ workSlug: slug })} /></Field>
+                        </div>
+                      </div>
+                    )} />
+                </>
               )} />
           </div>
         </Section>

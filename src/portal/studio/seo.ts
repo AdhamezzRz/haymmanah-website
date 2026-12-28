@@ -136,6 +136,14 @@ export function checkPage(d: PageData, media?: Map<string, MediaItem>): Report {
       : { key: 'price', label: 'كل الباقات مسعّرة', level: 'ok', field: 'packages' },
     (d.reels?.items.length ?? 0) >= 3 ? { key: 'reels', label: `${d.reels.items.length} مقاطع في «من إنتاجنا»`, level: 'ok', field: 'reels' }
       : { key: 'reels', label: 'أضف ٣ مقاطع على الأقل في «من إنتاجنا»', level: 'warn', field: 'reels' },
+    (() => {
+      const cats = d.portfolio?.categories ?? []
+      const n = cats.reduce((m, c) => m + c.items.length, 0)
+      const untitled = cats.reduce((m, c) => m + c.items.filter(x => !x.title.trim()).length, 0)
+      if (!n) return { key: 'portfolio', label: '«أعمال قسم التصوير» فارغة', level: 'warn', hint: 'أضف أعمالاً مصنّفة — تظهر للزوار مع فلتر حسب المجال.', field: 'portfolio' } as Check
+      if (untitled) return { key: 'portfolio', label: `${untitled} عمل في قسم التصوير بلا عنوان`, level: 'warn', field: 'portfolio' } as Check
+      return { key: 'portfolio', label: `${n} عملاً في قسم التصوير`, level: 'ok', field: 'portfolio' } as Check
+    })(),
     unanswered.length ? { key: 'faq', label: `${unanswered.length} سؤال بلا إجابة — لن يظهر`, level: 'warn', hint: unanswered.map(f => f.q).join(' · '), field: 'faqs' }
       : { key: 'faq', label: 'كل الأسئلة مجابة', level: 'ok', field: 'faqs' },
     noResults.length ? { key: 'results', label: `${noResults.length} عمل بلا نتيجة موثّقة`, level: 'warn', hint: 'اكتب النتيجة فقط إن قدّمها العميل فعلاً — وإلا تبقى البطاقة بدونها.', field: 'works' }

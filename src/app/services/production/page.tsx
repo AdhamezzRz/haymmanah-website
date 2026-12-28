@@ -6,12 +6,15 @@ import { packagePrice, PRODUCTION_FORM_PATH, PRODUCTION_PATH } from '@/lib/produ
 import { JsonLd } from '@/components/seo/JsonLd'
 import { serviceSchema, breadcrumbSchema, faqSchema, BASE_URL } from '@/lib/schema'
 import { DraftBridge } from '@/components/site/DraftBridge'
-import { PlayerProvider, Viewfinder, ReelCard } from '@/components/production/ProdClient'
+import { PlayerProvider, Viewfinder, ReelCard, Portfolio } from '@/components/production/ProdClient'
 import { ProdIcon } from '@/components/production/ProdIcon'
 import './production.css'
 
 // Edited from the portal's website studio — always read the current version.
 export const dynamic = 'force-dynamic'
+
+/** Arabic counted noun: plural for 3–10, singular accusative from 11. */
+const arCount = (n: number, few: string, many: string) => (n >= 3 && n <= 10 ? few : many)
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = await getProductionPage()
@@ -34,6 +37,11 @@ export default async function ProductionPage() {
   const flags = await peopleFlags(p.wall.map(v => v.video))
   const wall = p.wall.filter(v => !flags[v.video])
   const faqs = p.faqs.filter(f => f.q.trim() && f.a.trim())
+  const pfCats = (p.portfolio?.categories ?? []).filter(c => c.label && c.items.length).map(c => ({
+    id: c.id, label: c.label,
+    items: c.items.map(x => ({ video: x.video, poster: x.poster, title: x.title, client: x.client, href: x.workSlug && cases.has(x.workSlug) ? `/work/${x.workSlug}` : undefined })),
+  }))
+  const pfTotal = pfCats.reduce((n, c) => n + c.items.length, 0)
   const wa = p.contact.whatsapp ? `https://wa.me/${p.contact.whatsapp}?text=${encodeURIComponent('السلام عليكم، أود الاستفسار عن خدمات التصوير والإنتاج')}` : null
 
   const schemas = [
@@ -130,6 +138,22 @@ export default async function ProductionPage() {
                     href={r.workSlug && cases.has(r.workSlug) ? `/work/${r.workSlug}` : undefined} />
                 ))}
               </div>
+            </div>
+          </section>
+        )}
+
+        {/* ── Portfolio «أعمال قسم التصوير» ── */}
+        {pfCats.length > 0 && (
+          <section className="pd-band pd-pf" id="pr-portfolio">
+            <div className="pd-wrap">
+              <div className="pd-pf-head">
+                <div>
+                  <h2 className="pd-h2">{p.portfolio.title}</h2>
+                  {p.portfolio.lead && <p className="pd-sub">{p.portfolio.lead}</p>}
+                </div>
+                <p className="pd-pf-count"><b>{pfTotal.toLocaleString('ar-SA')}</b>{arCount(pfTotal, 'أعمال', 'عملاً')} في {pfCats.length.toLocaleString('ar-SA')} {arCount(pfCats.length, 'مجالات', 'مجالاً')}</p>
+              </div>
+              <Portfolio categories={pfCats} />
             </div>
           </section>
         )}

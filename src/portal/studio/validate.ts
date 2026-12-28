@@ -94,7 +94,7 @@ export function sanitizePage(input: unknown): PageData {
   const o = (k: string): Obj => (isObj(d[k]) ? (d[k] as Obj) : {})
   const t = (obj: Obj, k: string, max = 300) => str(obj[k], max)
   const hero = o('hero'), services = o('services'), identity = o('identity'), journey = o('journey'), reels = o('reels')
-  const quality = o('quality'), packages = o('packages'), works = o('works'), cta = o('cta'), contact = o('contact'), form = o('form'), seo = o('seo')
+  const portfolio = o('portfolio'), quality = o('quality'), packages = o('packages'), works = o('works'), cta = o('cta'), contact = o('contact'), form = o('form'), seo = o('seo')
   const list = (v: unknown, max = 160, limit = 30) => arr(v).map(x => str(x, max)).slice(0, limit)
   const out: PageData = {
     slug: 'production',
@@ -127,6 +127,19 @@ export function sanitizePage(input: unknown): PageData {
         return { ...v, client: str(x.client, 80), sector: str(x.sector, 40), ...(ws ? { workSlug: ws } : {}) }
       }).filter(Boolean).slice(0, 12) as PageData['reels']['items'],
     },
+    portfolio: isObj(d.portfolio) ? {
+      title: t(portfolio, 'title', 80), lead: t(portfolio, 'lead', 300),
+      categories: arr(portfolio.categories).filter(isObj).map((c, i) => ({
+        id: slug(c.id) || `c${i + 1}`,
+        label: str(c.label, 40),
+        items: arr(c.items).filter(isObj).map(x => {
+          const v = video(x)
+          if (!v) return null
+          const ws = slug(x.workSlug), cl = str(x.client, 80).trim()
+          return { ...v, title: str(x.title, 100), ...(cl ? { client: cl } : {}), ...(ws ? { workSlug: ws } : {}) }
+        }).filter(Boolean).slice(0, 40) as PageData['portfolio']['categories'][number]['items'],
+      })).slice(0, 16),
+    } : JSON.parse(JSON.stringify(S.portfolio)),
     quality: { title: t(quality, 'title', 80), stages: list(quality.stages, 120, 12), checks: list(quality.checks, 160, 12), equipment: t(quality, 'equipment', 600) },
     packages: {
       title: t(packages, 'title', 80), lead: t(packages, 'lead', 300), notes: list(packages.notes, 400, 8),

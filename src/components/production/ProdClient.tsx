@@ -121,3 +121,59 @@ export function ReelCard({ v, client, sector, href }: { v: Clip; client: string;
     </article>
   )
 }
+
+type PItem = { video: string; poster: string; title: string; client?: string; href?: string; cat: string; catLabel: string }
+
+/**
+ * «أعمال قسم التصوير» — the department's portfolio, filterable by category.
+ * Posters only until a card is pressed; the clip then opens with sound.
+ */
+export function Portfolio({ categories }: { categories: { id: string; label: string; items: Omit<PItem, 'cat' | 'catLabel'>[] }[] }) {
+  const play = usePlayer()
+  const cats = categories.filter(c => c.items.length)
+  // «الكل» deals one work from each field in turn, so the first screen shows the range.
+  const all: PItem[] = []
+  for (let i = 0, max = Math.max(0, ...cats.map(c => c.items.length)); i < max; i++) {
+    for (const c of cats) if (c.items[i]) all.push({ ...c.items[i], cat: c.id, catLabel: c.label })
+  }
+  const [tab, setTab] = useState('all')
+  const [more, setMore] = useState(false)
+  const items = tab === 'all' ? all : all.filter(x => x.cat === tab)
+  const LIMIT = 12
+  const shown = more ? items : items.slice(0, LIMIT)
+  const pick = (id: string) => { setTab(id); setMore(false) }
+  return (
+    <>
+      <div className="pd-pf-tabs" role="tablist" aria-label="تصنيفات الأعمال">
+        {[{ id: 'all', label: 'الكل', n: all.length }, ...cats.map(c => ({ id: c.id, label: c.label, n: c.items.length }))].map(t => (
+          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} aria-controls="pd-pf-grid" className="pd-pf-tab" onClick={() => pick(t.id)}>
+            {t.label}<span>{t.n.toLocaleString('ar-SA')}</span>
+          </button>
+        ))}
+      </div>
+      <div className="pd-pf-grid" id="pd-pf-grid" role="tabpanel">
+        {shown.map((x, i) => (
+          <article key={x.video + i} className="pd-pf-card">
+            <button type="button" className="pd-pf-media" onClick={() => play({ video: x.video, poster: x.poster, title: [x.title, x.client].filter(Boolean).join(' · ') })}
+              aria-label={`تشغيل ${x.title} بالصوت`}>
+              <img src={x.poster} alt="" loading="lazy" />
+              <span className="pd-play-ico" aria-hidden="true" />
+            </button>
+            <div className="pd-pf-cap">
+              {tab === 'all' && <span className="pd-pf-cat">{x.catLabel}</span>}
+              <strong>{x.title}</strong>
+              {x.client && (x.href ? <Link href={x.href}>{x.client} ←</Link> : <span>{x.client}</span>)}
+            </div>
+          </article>
+        ))}
+      </div>
+      {items.length > LIMIT && (
+        <div className="pd-pf-more">
+          <button type="button" className="pd-btn pd-btn-line" onClick={() => setMore(m => !m)}>
+            {more ? 'عرض أقل' : `عرض كل الأعمال (${items.length.toLocaleString('ar-SA')})`}
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
